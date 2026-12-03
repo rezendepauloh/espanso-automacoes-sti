@@ -10,7 +10,6 @@ import os
 import re
 import sys
 import unittest
-import yaml
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', '..'))
 SCRIPTS_DIR = os.path.join(ROOT_DIR, 'scripts')

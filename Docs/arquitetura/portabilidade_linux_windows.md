@@ -4,6 +4,9 @@
 
 ---
 
+<!-- doc-ref: scripts/lib/utils.py::setup_utf8 -->
+<!-- doc-ref: scripts/lib/utils.py::read_template -->
+
 ## 🎯 1. Filosofia de Design Multiplataforma
 
 O projeto foi projetado para sincronização transparente via Git entre estações de trabalho de naturezas diferentes:

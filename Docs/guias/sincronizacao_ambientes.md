@@ -4,6 +4,9 @@
 
 ---
 
+<!-- doc-ref: scripts/kando/sync_kando_windows.py::transform_command_string -->
+<!-- doc-ref: scripts/kando/sync_kando_windows.py::restore_latest_backup -->
+
 ## 🪟 Windows 10/11 (`sync.ps1`)
 
 O script [`sync.ps1`](../../sync.ps1) replica no Windows o fluxo automatizado do `sync.sh`:

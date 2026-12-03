@@ -9,7 +9,10 @@ import glob
 import os
 import re
 import unittest
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', '..'))
 FORMS_DIR = os.path.join(ROOT_DIR, 'forms')
@@ -20,6 +23,10 @@ TEXTOS_DIR = os.path.join(SCRIPTS_DIR, 'textos')
 
 class TestFormsAndMatchesIntegration(unittest.TestCase):
     """Testa a integração entre arquivos de match e formulários do Espanso."""
+
+    def setUp(self):
+        if yaml is None:
+            self.skipTest("PyYAML não instalado no interpretador Python atual.")
 
     def test_01_all_forms_have_schema_and_template(self):
         """Todos os formulários em forms/*.yml devem conter 'schema' e 'template' bem estruturados."""

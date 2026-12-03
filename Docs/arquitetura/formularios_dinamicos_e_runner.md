@@ -4,6 +4,11 @@
 
 ---
 
+<!-- doc-ref: scripts/lib/utils.py::run_edf_form -->
+<!-- doc-ref: scripts/lib/utils.py::resolve_form_data -->
+<!-- doc-ref: scripts/lib/form_runner.py::run_gui_form -->
+<!-- doc-ref: gui/cosmic/src/services/env_loader.rs::EnvStore -->
+
 ## 🏗️ Estratégia por Sistema Operacional
 
 A função `run_edf_form()` em [`scripts/lib/utils.py`](../../scripts/lib/utils.py) seleciona automaticamente o renderizador nativo mais rápido disponível:

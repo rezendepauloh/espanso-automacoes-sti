@@ -7,7 +7,10 @@ Valida a resolução de variáveis ${VAR} nos esquemas YAML e garante ausência 
 import glob
 import os
 import unittest
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', '..'))
 FORMS_DIR = os.path.join(ROOT_DIR, 'forms')
@@ -58,6 +61,8 @@ class TestSecurityAndEnv(unittest.TestCase):
 
     def test_03_forms_data_resolve_cleanly_without_hardcoded_personal_names(self):
         """Garante que todos os forms/*.yml resolvem listas sem nomes pessoais hardcoded."""
+        if yaml is None:
+            self.skipTest("PyYAML não instalado no interpretador Python atual.")
         for form_path in sorted(glob.glob(os.path.join(FORMS_DIR, '*.yml'))):
             with open(form_path, 'r', encoding='utf-8') as f:
                 raw = yaml.safe_load(f)

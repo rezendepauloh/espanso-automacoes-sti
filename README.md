@@ -82,6 +82,9 @@ O **Espanso Automações STI** acelera o atendimento técnico da Secretaria de T
 # Compilar sti-forms.exe, instalar em %LOCALAPPDATA%\Programs\StiForms\,
 # criar .env (se faltar), fazer backup/migrar o Kando e reiniciar o Espanso:
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -Build
+
+# Opções adicionais: -SkipKando (pula migração do Kando) e -NoRestart (não reinicia o Espanso)
+pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -SkipKando -NoRestart
 ```
 > Caso precise reverter a alteração do menu do Kando:
 > ```powershell
@@ -119,8 +122,11 @@ dotnet test gui/windows/StiForms.sln
 ## 📚 Documentação Técnica (`Docs/`)
 
 Consulte o índice completo em [`Docs/README.md`](Docs/README.md):
+- [Arquitetura da GUI Nativa Windows (`gui/windows/`)](Docs/arquitetura/gui_windows_wpf_ui.md)
+- [Motor de Formulários Dinâmicos (`sti-forms.exe` / `sti-forms`)](Docs/arquitetura/formularios_dinamicos_e_runner.md)
 - [Plano de Migração GUI Nativa](Docs/arquitetura/plano_migracao_gui_nativa.md)
 - [Portabilidade Linux & Windows (`%CONFIG%`)](Docs/arquitetura/portabilidade_linux_windows.md)
-- [Motor de Formulários Dinâmicos (`sti-forms.exe` / `sti-forms`)](Docs/arquitetura/formularios_dinamicos_e_runner.md)
+- [Guia de Atendimento e Respostas Rápidas](Docs/guias/atendimento_e_respostas_rapidas.md)
 - [Guia de Sincronização (`sync.sh` & `sync.ps1`)](Docs/guias/sincronizacao_ambientes.md)
-- [Suíte de Testes Automatizados](Docs/testes/suite_de_testes_automatizados.md)
+- [Registro de Compatibilidade (`%CONFIG%` vs `$CONFIG`)](Docs/issues/compatibilidade_config_espanso.md)
+- [Suíte de Testes Automatizados & Docs as Code](Docs/testes/suite_de_testes_automatizados.md)

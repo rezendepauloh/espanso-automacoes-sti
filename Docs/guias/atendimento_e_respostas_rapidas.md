@@ -4,6 +4,9 @@
 
 ---
 
+<!-- doc-ref: scripts/lib/utils.py::fix_text_with_ai -->
+<!-- doc-ref: scripts/lib/utils.py::get_env -->
+
 ## 🎯 1. O Gatilho Mestre `:ola`
 
 O gatilho `:ola` é o ponto de entrada principal para a abertura de interações técnicas no Teams com servidores do MPMS.

@@ -10,7 +10,10 @@ import os
 import re
 import subprocess
 import unittest
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', '..'))
 SCRIPTS_DIR = os.path.join(ROOT_DIR, 'scripts')
@@ -43,6 +46,8 @@ class TestKandoAndScriptsIntegration(unittest.TestCase):
 
     def test_02_kando_triggers_exist_in_espanso_matches(self):
         """Verifica se os gatilhos invocados nos scripts de Kando (chamar_*.ps1) existem nas regras de match/*.yml."""
+        if yaml is None:
+            self.skipTest("PyYAML não instalado no interpretador Python atual.")
         # Coleta todos os triggers definidos em match/*.yml
         defined_triggers = set()
         for mf in glob.glob(os.path.join(MATCH_DIR, '*.yml')):
@@ -77,6 +82,8 @@ class TestKandoAndScriptsIntegration(unittest.TestCase):
 
     def test_03_espanso_configs_integrity(self):
         """Valida que config/default.yml, config/linux.yml e config/windows.yml definem as chaves essenciais."""
+        if yaml is None:
+            self.skipTest("PyYAML não instalado no interpretador Python atual.")
         default_yml = os.path.join(CONFIG_DIR, 'default.yml')
         self.assertTrue(os.path.isfile(default_yml), "config/default.yml deve existir.")
 

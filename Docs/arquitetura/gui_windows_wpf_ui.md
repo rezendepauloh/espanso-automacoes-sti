@@ -4,6 +4,9 @@
 
 ---
 
+<!-- doc-ref: scripts/lib/utils.py::_find_windows_forms_binary -->
+<!-- doc-ref: scripts/kando/sync_kando_windows.py::sync_kando_files -->
+
 ## 🎯 1. Motivação
 
 Antes da migração:

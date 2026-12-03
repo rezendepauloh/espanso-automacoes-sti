@@ -11,7 +11,10 @@ import py_compile
 import shutil
 import subprocess
 import unittest
-import yaml
+try:
+    import yaml
+except ImportError:
+    yaml = None
 
 ROOT_DIR = os.path.abspath(os.path.join(os.path.dirname(os.path.realpath(__file__)), '..', '..', '..'))
 SCRIPTS_DIR = os.path.join(ROOT_DIR, 'scripts')
@@ -60,6 +63,8 @@ class TestSyntaxValidation(unittest.TestCase):
 
     def test_03_all_yaml_files_are_valid(self):
         """Valida que todos os arquivos YAML em forms/, match/ e config/ possuem sintaxe válida."""
+        if yaml is None:
+            self.skipTest("PyYAML não instalado no interpretador Python atual.")
         yaml_files = []
         for folder in (FORMS_DIR, MATCH_DIR, CONFIG_DIR):
             if os.path.isdir(folder):
