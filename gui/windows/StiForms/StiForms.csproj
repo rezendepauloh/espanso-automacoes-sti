@@ -10,6 +10,7 @@
     <UseWPF>true</UseWPF>
     <ApplicationIcon Condition="Exists('Assets\app.ico')">Assets\app.ico</ApplicationIcon>
     <AssemblyTitle>STI Forms — Espanso &amp; Kando Windows</AssemblyTitle>
+    <Version>$([System.IO.File]::ReadAllText('$(MSBuildThisFileDirectory)../../../VERSION').Trim())</Version>
     <Product>Espanso Automações STI — GUI Nativa Windows</Product>
     <Description>Interface gráfica nativa Fluent Mica (.NET 8 + WPF-UI) para formulários dinâmicos e ações do Kando.</Description>
   </PropertyGroup>

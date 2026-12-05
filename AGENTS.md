@@ -95,7 +95,7 @@ O sistema opera de forma **híbrida e multiplataforma** tanto em **Linux (Pop!_O
 │   │   ├── test_library.ps1        # Testes de funções puras PowerShell
 │   │   ├── unit/                   # test_cross_platform.py, test_docs_as_code.py, test_nlp_and_templates.py,
 │   │   │                           # test_powershell_lib.py, test_security_and_env.py, test_syntax.py,
-│   │   │                           # test_windows_gui_and_sync.py
+│   │   │                           # test_versioning.py, test_windows_gui_and_sync.py
 │   │   └── integration/            # test_cosmic_forms_e2e.py, test_forms_and_matches.py, test_kando_and_scripts.py
 │   └── textos/                     # Templates HTML de respostas rápidas
 ├── .env.example                    # Modelo de variáveis locais (sem dados sensíveis)
@@ -155,7 +155,14 @@ Antes de finalizar qualquer interação que envolva código, formulários ou con
 3. **Verificar Permissões e Shebangs**:
    - Scripts executáveis em Python ou Bash devem conter shebang (`#!/usr/bin/env python3` ou `#!/bin/bash`) e permissão de execução `+x`.
 
-4. **Sincronizar Documentação & Barreira "Docs as Code"**:
+4. **Atualizar Versionamento SemVer (`VERSION` + `Cargo.toml`)**:
+   - Sempre que alterar arquivos funcionais (`scripts/`, `forms/`, `match/`, `gui/`, `config/`, `sync.sh`, `sync.ps1`), incremente `VERSION` seguindo SemVer (`X.Y.Z`) e mantenha `gui/cosmic/Cargo.toml` sincronizado (`StiForms.csproj` lê `VERSION` automaticamente):
+     - **Patch (`0.0.X`)**: correções de bug, ajustes de texto, documentação ou refatorações internas sem novos recursos.
+     - **Minor (`0.X.0`)**: nova funcionalidade compatível (novo formulário em `forms/`, novo gatilho em `match/`, novo script/comando).
+     - **Major (`X.0.0`)**: mudança incompatível (*breaking change*), remoção/renomeação de gatilhos ou alteração estrutural grande.
+   - O teste [`scripts/tests/unit/test_versioning.py`](scripts/tests/unit/test_versioning.py) valida o formato, a sincronização e bloqueia entregas funcionais sem bump em `VERSION`.
+
+5. **Sincronizar Documentação & Barreira "Docs as Code"**:
    - Mantenha `README.md`, `Docs/README.md`, `AGENTS.md` e `.env.example` rigorosamente atualizados com novos atalhos, parâmetros, variáveis `STI_*` e mudanças de arquitetura.
    - O teste automático [`scripts/tests/unit/test_docs_as_code.py`](scripts/tests/unit/test_docs_as_code.py) valida continuamente: documentos órfãos em `Docs/`, títulos `# H1`, links Markdown relativos, inventário de módulos/testes, variáveis `STI_*` em `.env.example`, flags CLI de `sync.sh`/`sync.ps1` e referências `<!-- doc-ref: caminho/arquivo::simbolo -->`.
 
@@ -163,6 +170,7 @@ Antes de finalizar qualquer interação que envolva código, formulários ou con
 
 Antes de encerrar qualquer tarefa, verifique obrigatoriamente:
 - [ ] Novos scripts executáveis (`.sh` / `.py`) possuem permissão `+x` (`chmod +x`) e shebang válido, quando aplicável.
+- [ ] Se `git diff` alterou código funcional, `VERSION` foi incrementado (Patch/Minor/Major) e `gui/cosmic/Cargo.toml` está sincronizado.
 - [ ] A suíte de testes (`python3 tests/run_all.py`) executou com **0 falhas e 0 erros**.
 - [ ] Se `git diff` alterou comportamento visível, rode `rg 'doc-ref:' Docs/` e atualize os guias impactados.
 - [ ] Conferência final executada com `git status -sb` e `git diff --stat`.

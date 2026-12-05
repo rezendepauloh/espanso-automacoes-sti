@@ -43,6 +43,7 @@ scripts/tests/
 │   ├── test_powershell_lib.py             # Executor Python para test_library.ps1 via pwsh
 │   ├── test_security_and_env.py           # Interpolação .env, sanitização e ausência de dados pessoais
 │   ├── test_syntax.py                     # Compilação AST Python, Bash, PowerShell, YAML e JSON
+│   ├── test_versioning.py                 # SemVer (VERSION), sincronização Cargo.toml/csproj e bump em mudanças
 │   └── test_windows_gui_and_sync.py       # Validação de gui/windows, sync.ps1 e sync_kando_windows.py
 │
 └── integration/                           # Testes de Integração

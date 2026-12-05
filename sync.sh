@@ -23,6 +23,10 @@ echo "🔄 Sincronizando Espanso Automações STI..."
 # 1. Compilar (opcional) e instalar sti-forms em ~/.local/bin/sti-forms
 RELEASE_BIN="$REPO_DIR/gui/cosmic/target/release/sti-forms"
 if [ "$DO_BUILD" = true ] || [ ! -x "$RELEASE_BIN" ]; then
+    if [ -f "$REPO_DIR/VERSION" ]; then
+        APP_VER=$(tr -d '[:space:]' < "$REPO_DIR/VERSION")
+        sed -i "s/^version = \".*\"/version = \"${APP_VER}\"/" "$REPO_DIR/gui/cosmic/Cargo.toml"
+    fi
     echo "🦀 Compilando sti-forms (release)..."
     (cd "$REPO_DIR/gui/cosmic" && cargo build --release)
 fi
