@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Windows;
 using System.Windows.Controls;
+using System.Windows.Controls.Primitives;
 using System.Windows.Input;
 using System.Windows.Media;
 using StiForms.Models;
@@ -18,6 +19,7 @@ public partial class MainWindow : FluentWindow
         Text,
         Integer,
         Date,
+        Time,
         TextArea,
         Dropdown,
         Radio,
@@ -184,7 +186,7 @@ public partial class MainWindow : FluentWindow
         bool required)
     {
         var title = prop.Title ?? name;
-        var kind = DetermineFieldKind(prop, opts);
+        var kind = DetermineFieldKind(name, prop, opts);
 
         var wrapper = new StackPanel();
         var labelText = required ? $"{title.TrimEnd(':')} *" : title;
@@ -252,6 +254,7 @@ public partial class MainWindow : FluentWindow
                 dateGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
                 dateGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
                 dateGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+                dateGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
 
                 var tb = new UiTextBox
                 {
@@ -270,6 +273,72 @@ public partial class MainWindow : FluentWindow
                 };
                 Grid.SetColumn(tb, 0);
 
+                var btnCalendar = new UiButton
+                {
+                    Content = "📅",
+                    ToolTip = "Abrir calendário",
+                    Margin = new Thickness(0, 0, 6, 0),
+                    Padding = new Thickness(10, 6, 10, 6),
+                };
+                Grid.SetColumn(btnCalendar, 1);
+
+                var calendar = new System.Windows.Controls.Calendar
+                {
+                    IsTodayHighlighted = true,
+                    DisplayDate = DateTime.Today,
+                };
+                var calBorder = new Border
+                {
+                    Padding = new Thickness(6),
+                    CornerRadius = new CornerRadius(8),
+                    BorderThickness = new Thickness(1),
+                    Background = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x24)),
+                    BorderBrush = new SolidColorBrush(Color.FromRgb(0x45, 0x45, 0x4D)),
+                    Child = calendar,
+                };
+                var calPopup = new Popup
+                {
+                    PlacementTarget = btnCalendar,
+                    Placement = PlacementMode.Bottom,
+                    StaysOpen = false,
+                    AllowsTransparency = true,
+                    Child = calBorder,
+                };
+                calendar.SelectedDatesChanged += (_, _) =>
+                {
+                    if (calendar.SelectedDate is { } sel)
+                    {
+                        tb.Text = sel.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
+                        calPopup.IsOpen = false;
+                    }
+                };
+                btnCalendar.Click += (_, _) =>
+                {
+                    DateTime? minDate = null;
+                    if (string.Equals(name, "data_retorno", StringComparison.Ordinal) &&
+                        _bindings.TryGetValue("data_saida", out var saidaBinding) &&
+                        DateTime.TryParseExact(saidaBinding.TextBox?.Text.Trim(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var saidaDt))
+                    {
+                        minDate = saidaDt;
+                    }
+
+                    calendar.DisplayDateStart = minDate;
+
+                    if (DateTime.TryParseExact(tb.Text.Trim(), "dd/MM/yyyy", CultureInfo.InvariantCulture, DateTimeStyles.None, out var parsed))
+                    {
+                        var target = minDate.HasValue && parsed < minDate.Value ? minDate.Value : parsed;
+                        calendar.DisplayDate = target;
+                        calendar.SelectedDate = target;
+                    }
+                    else
+                    {
+                        var target = minDate.HasValue && DateTime.Today < minDate.Value ? minDate.Value : DateTime.Today;
+                        calendar.DisplayDate = target;
+                        calendar.SelectedDate = target;
+                    }
+                    calPopup.IsOpen = !calPopup.IsOpen;
+                };
+
                 var btnToday = new UiButton
                 {
                     Content = "Hoje",
@@ -280,7 +349,7 @@ public partial class MainWindow : FluentWindow
                 {
                     tb.Text = DateTime.Now.ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
                 };
-                Grid.SetColumn(btnToday, 1);
+                Grid.SetColumn(btnToday, 2);
 
                 var btnTomorrow = new UiButton
                 {
@@ -291,12 +360,129 @@ public partial class MainWindow : FluentWindow
                 {
                     tb.Text = DateTime.Now.AddDays(1).ToString("dd/MM/yyyy", CultureInfo.InvariantCulture);
                 };
-                Grid.SetColumn(btnTomorrow, 2);
+                Grid.SetColumn(btnTomorrow, 3);
 
                 dateGrid.Children.Add(tb);
+                dateGrid.Children.Add(btnCalendar);
                 dateGrid.Children.Add(btnToday);
                 dateGrid.Children.Add(btnTomorrow);
                 wrapper.Children.Add(dateGrid);
+                wrapper.Children.Add(calPopup);
+
+                return new FieldBinding
+                {
+                    Name = name,
+                    Title = title,
+                    Required = required,
+                    Kind = kind,
+                    Container = wrapper,
+                    TextBox = tb,
+                    FocusTarget = tb,
+                };
+            }
+
+            case FieldKind.Time:
+            {
+                var timeGrid = new Grid();
+                timeGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = new GridLength(1, GridUnitType.Star) });
+                timeGrid.ColumnDefinitions.Add(new ColumnDefinition { Width = GridLength.Auto });
+
+                var tb = new UiTextBox
+                {
+                    PlaceholderText = "HH:MM",
+                    Text = defaultVal is ResolvedDefault.Text t ? t.Value : string.Empty,
+                    Margin = new Thickness(0, 0, 6, 0),
+                };
+                tb.TextChanged += (_, _) => OnFieldChanged();
+                tb.KeyDown += (_, e) =>
+                {
+                    if (e.Key == Key.Enter)
+                    {
+                        e.Handled = true;
+                        SubmitForm();
+                    }
+                };
+                Grid.SetColumn(tb, 0);
+
+                var btnClock = new UiButton
+                {
+                    Content = "🕒",
+                    ToolTip = "Selecionar hora e minuto",
+                    Padding = new Thickness(10, 6, 10, 6),
+                };
+                Grid.SetColumn(btnClock, 1);
+
+                var hours = Enumerable.Range(0, 24).Select(h => h.ToString("D2", CultureInfo.InvariantCulture)).ToList();
+                var minutes = Enumerable.Range(0, 60).Select(m => m.ToString("D2", CultureInfo.InvariantCulture)).ToList();
+
+                var cbHour = new ComboBox { ItemsSource = hours, Width = 72, Margin = new Thickness(0, 0, 6, 0) };
+                var cbMin = new ComboBox { ItemsSource = minutes, Width = 72, Margin = new Thickness(0, 0, 6, 0) };
+                var btnApplyTime = new UiButton
+                {
+                    Content = "OK",
+                    Appearance = ControlAppearance.Primary,
+                    Padding = new Thickness(12, 6, 12, 6),
+                };
+
+                var timeRow = new StackPanel { Orientation = Orientation.Horizontal };
+                timeRow.Children.Add(cbHour);
+                timeRow.Children.Add(new System.Windows.Controls.TextBlock
+                {
+                    Text = ":",
+                    VerticalAlignment = VerticalAlignment.Center,
+                    FontWeight = FontWeights.Bold,
+                    Margin = new Thickness(0, 0, 6, 0),
+                });
+                timeRow.Children.Add(cbMin);
+                timeRow.Children.Add(btnApplyTime);
+
+                var timeBorder = new Border
+                {
+                    Padding = new Thickness(10),
+                    CornerRadius = new CornerRadius(8),
+                    BorderThickness = new Thickness(1),
+                    Background = new SolidColorBrush(Color.FromRgb(0x20, 0x20, 0x24)),
+                    BorderBrush = new SolidColorBrush(Color.FromRgb(0x45, 0x45, 0x4D)),
+                    Child = timeRow,
+                };
+                var timePopup = new Popup
+                {
+                    PlacementTarget = btnClock,
+                    Placement = PlacementMode.Bottom,
+                    StaysOpen = false,
+                    AllowsTransparency = true,
+                    Child = timeBorder,
+                };
+
+                void ApplySelectedTime()
+                {
+                    if (cbHour.SelectedItem is string h && cbMin.SelectedItem is string m)
+                    {
+                        tb.Text = $"{h}:{m}";
+                    }
+                }
+
+                cbHour.SelectionChanged += (_, _) => ApplySelectedTime();
+                cbMin.SelectionChanged += (_, _) => ApplySelectedTime();
+                btnApplyTime.Click += (_, _) =>
+                {
+                    ApplySelectedTime();
+                    timePopup.IsOpen = false;
+                };
+                btnClock.Click += (_, _) =>
+                {
+                    var parts = tb.Text.Trim().Split(':');
+                    string curH = parts.Length >= 1 && hours.Contains(parts[0]) ? parts[0] : DateTime.Now.Hour.ToString("D2", CultureInfo.InvariantCulture);
+                    string curM = parts.Length >= 2 && minutes.Contains(parts[1]) ? parts[1] : DateTime.Now.Minute.ToString("D2", CultureInfo.InvariantCulture);
+                    cbHour.SelectedItem = curH;
+                    cbMin.SelectedItem = curM;
+                    timePopup.IsOpen = !timePopup.IsOpen;
+                };
+
+                timeGrid.Children.Add(tb);
+                timeGrid.Children.Add(btnClock);
+                wrapper.Children.Add(timeGrid);
+                wrapper.Children.Add(timePopup);
 
                 return new FieldBinding
                 {
@@ -453,6 +639,31 @@ public partial class MainWindow : FluentWindow
                 var cardStack = new StackPanel();
                 var entries = new List<ArrayRowEntry>();
                 var listPanel = new StackPanel();
+                var listScroll = new ScrollViewer
+                {
+                    VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                    HorizontalScrollBarVisibility = ScrollBarVisibility.Disabled,
+                    MaxHeight = 210,
+                    Content = listPanel,
+                };
+
+                var searchBox = new UiTextBox
+                {
+                    PlaceholderText = "Pesquisar...",
+                    Margin = new Thickness(0, 0, 0, 6),
+                    Visibility = Visibility.Collapsed,
+                };
+                searchBox.TextChanged += (_, _) =>
+                {
+                    var query = searchBox.Text.Trim();
+                    var compare = CultureInfo.InvariantCulture.CompareInfo;
+                    foreach (var entry in entries)
+                    {
+                        bool match = string.IsNullOrEmpty(query) ||
+                                     compare.IndexOf(entry.Label, query, CompareOptions.IgnoreCase | CompareOptions.IgnoreNonSpace) >= 0;
+                        entry.RowBorder.Visibility = match ? Visibility.Visible : Visibility.Collapsed;
+                    }
+                };
 
                 var counterText = new System.Windows.Controls.TextBlock
                 {
@@ -488,8 +699,9 @@ public partial class MainWindow : FluentWindow
                 Grid.SetColumn(btnNone, 2);
                 toolbar.Children.Add(btnNone);
 
+                cardStack.Children.Add(searchBox);
                 cardStack.Children.Add(toolbar);
-                cardStack.Children.Add(listPanel);
+                cardStack.Children.Add(listScroll);
 
                 void RefreshCounter()
                 {
@@ -551,9 +763,14 @@ public partial class MainWindow : FluentWindow
 
                 if (defaultVal is ResolvedDefault.List listDef)
                 {
+                    bool startChecked = listDef.Items.Count <= 10;
                     foreach (var item in listDef.Items)
                     {
-                        AddItemRow(item, true);
+                        AddItemRow(item, startChecked);
+                    }
+                    if (listDef.Items.Count > 8)
+                    {
+                        searchBox.Visibility = Visibility.Visible;
                     }
                 }
 
@@ -633,7 +850,7 @@ public partial class MainWindow : FluentWindow
         }
     }
 
-    private static FieldKind DetermineFieldKind(SchemaProperty prop, UiOptions opts)
+    private static FieldKind DetermineFieldKind(string name, SchemaProperty prop, UiOptions opts)
     {
         if (prop.EnumValues is { Count: > 0 })
         {
@@ -648,6 +865,8 @@ public partial class MainWindow : FluentWindow
             "boolean" => FieldKind.Boolean,
             "integer" => FieldKind.Integer,
             _ when string.Equals(prop.Format, "date", StringComparison.OrdinalIgnoreCase) => FieldKind.Date,
+            _ when string.Equals(prop.Format, "time", StringComparison.OrdinalIgnoreCase) ||
+                   name is "hora" or "hora_hoje" or "hora_saida" or "hora_retorno" => FieldKind.Time,
             _ when opts.Multi == true => FieldKind.TextArea,
             _ => FieldKind.Text,
         };
@@ -660,7 +879,7 @@ public partial class MainWindow : FluentWindow
         {
             string val = binding.Kind switch
             {
-                FieldKind.Text or FieldKind.Integer => binding.TextBox?.Text.Trim() ?? string.Empty,
+                FieldKind.Text or FieldKind.Integer or FieldKind.Time => binding.TextBox?.Text.Trim() ?? string.Empty,
                 FieldKind.Date => SafeNormalizeDate(binding.TextBox?.Text.Trim() ?? string.Empty),
                 FieldKind.TextArea => binding.TextBox?.Text.Trim() ?? string.Empty,
                 FieldKind.Dropdown => binding.ComboBox?.SelectedItem as string ?? string.Empty,

@@ -94,6 +94,19 @@ public static class FormValidator
             }
         }
 
+        if (visibleValues.TryGetValue("data_saida", out var rawSaida) &&
+            visibleValues.TryGetValue("data_retorno", out var rawRetorno) &&
+            !string.IsNullOrWhiteSpace(rawSaida) &&
+            !string.IsNullOrWhiteSpace(rawRetorno))
+        {
+            var isoSaida = NormalizeDateToIso(rawSaida);
+            var isoRetorno = NormalizeDateToIso(rawRetorno);
+            if (string.CompareOrdinal(isoRetorno, isoSaida) < 0)
+            {
+                return "A \"Data de retorno\" não pode ser menor que a \"Data de saída\".";
+            }
+        }
+
         return null;
     }
 
