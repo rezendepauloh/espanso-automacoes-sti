@@ -6,29 +6,33 @@ schema:
   properties:
     nome:
       type: string
-      title: "Nome do usuário:"
+      title: 'Nome do usuário:'
     chamado:
       type: string
-      title: "Número do chamado:"
+      title: 'Número do chamado:'
     tipo:
       type: string
-      title: "Tipo de Atendimento:"
+      title: 'Tipo de Atendimento:'
       enum:
-        - "🔊 HP - BIOS"
-        - "🐢 Lentidão"
-        - "📸 Pedir fotos do equipamento"
-        - "⛔ Equipamento fora do domínio"
-        - "📞 Telefone com problema"
-        - "📞 Troca do nome do ramal"
-        - "📞 Ligar e desligar telefone"
-        - "📞 Instalar o telefone pela primeira vez"
-        - "📞 Liberação de telefone para ligar para celular"
-        - "📞 Ensinando a fazer ligações externas e interurbanos"
-        - "🔌 Verificar cabos do telefone"
-        - "📦 Material"
+        - '💬 Geral'
+        - '🔊 HP - BIOS'
+        - '🐢 Lentidão'
+        - '📸 Pedir fotos do equipamento'
+        - '⛔ Equipamento fora do domínio'
+        - '📞 Telefone com problema'
+        - '📞 Troca do nome do ramal'
+        - '📞 Ligar e desligar telefone'
+        - '📞 Instalar o telefone pela primeira vez'
+        - '📞 Liberação de telefone para ligar para celular'
+        - '📞 Ensinando a fazer ligações externas e interurbanos'
+        - '🔌 Verificar cabos do telefone'
+        - '📦 Material'
+    mensagem_geral:
+      type: string
+      title: 'Mensagem personalizada:'
     equipamento:
       type: string
-      title: "Equipamento:"
+      title: 'Equipamento:'
       enum:
         - Mouse
         - Teclado
@@ -37,19 +41,19 @@ schema:
         - Telefone fixo
     tipo_material:
       type: string
-      title: "Tipo de material:"
+      title: 'Tipo de material:'
       enum:
         - consumo
         - permanente
     defeito:
       type: string
-      title: "Material permanente com defeito?"
+      title: 'Material permanente com defeito?'
       enum:
         - sim
         - nao
     patrimonio:
       type: string
-      title: "Número do patrimônio:"
+      title: 'Número do patrimônio:'
   required:
     - nome
     - chamado
@@ -61,48 +65,61 @@ uischema:
     - type: HorizontalLayout
       elements:
         - type: Control
-          scope: "#/properties/nome"
+          scope: '#/properties/nome'
         - type: Control
-          scope: "#/properties/chamado"
+          scope: '#/properties/chamado'
 
     - type: Control
-      scope: "#/properties/tipo"
+      scope: '#/properties/tipo'
+
+    - type: Control
+      scope: '#/properties/mensagem_geral'
+      rule:
+        effect: SHOW
+        condition:
+          scope: '#/properties/tipo'
+          schema:
+            const: '💬 Geral'
+      options:
+        multi: true
+        rows: 4
+        placeholder: 'Digite a mensagem que deseja enviar...'
 
     # --- CAMPOS DINÂMICOS DE MATERIAL (Aparecem apenas se o Tipo for "📦 Material") ---
     - type: HorizontalLayout
       rule:
         effect: SHOW
         condition:
-          scope: "#/properties/tipo"
+          scope: '#/properties/tipo'
           schema:
-            const: "📦 Material"
+            const: '📦 Material'
       elements:
         - type: Control
-          scope: "#/properties/equipamento"
+          scope: '#/properties/equipamento'
         - type: Control
-          scope: "#/properties/tipo_material"
+          scope: '#/properties/tipo_material'
 
     - type: HorizontalLayout
       rule:
         effect: SHOW
         condition:
-          scope: "#/properties/tipo"
+          scope: '#/properties/tipo'
           schema:
-            const: "📦 Material"
+            const: '📦 Material'
       elements:
         - type: Control
-          scope: "#/properties/defeito"
+          scope: '#/properties/defeito'
         - type: Control
-          scope: "#/properties/patrimonio"
+          scope: '#/properties/patrimonio'
           rule:
             effect: SHOW
             condition:
-              scope: "#/properties/tipo_material"
+              scope: '#/properties/tipo_material'
               schema:
-                const: "permanente"
+                const: 'permanente'
 
 data:
-  tipo: "🐢 Lentidão"
+  tipo: '🐢 Lentidão'
 
 template: |
   ===FIELD:nome===
@@ -111,6 +128,8 @@ template: |
   {{chamado}}
   ===FIELD:tipo===
   {{tipo}}
+  ===FIELD:mensagem_geral===
+  {{mensagem_geral}}
   ===FIELD:equipamento===
   {{equipamento}}
   ===FIELD:tipo_material===

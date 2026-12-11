@@ -3,7 +3,7 @@ use crate::services::form_loader::LoadedForm;
 use crate::services::output_formatter::format_output;
 use crate::services::rule_engine::is_field_visible;
 use crate::services::validator::{iso_to_br_date, normalize_date_to_iso, validate_submission};
-use chrono::{Duration, Local};
+use chrono::{Duration, Local, Timelike};
 use cosmic::iced::{Alignment, Length};
 use cosmic::prelude::*;
 use cosmic::widget::{self, text_editor};
@@ -22,6 +22,7 @@ pub enum FieldKind {
     Text,
     Integer,
     Date,
+    Time,
     TextArea,
     Dropdown(Vec<String>),
     Radio(Vec<String>),
@@ -48,6 +49,7 @@ pub struct FieldState {
     pub bool_value: bool,
     pub array_items: Vec<ArrayItem>,
     pub new_array_item: String,
+    pub search_query: String,
     pub input_id: widget::Id,
 }
 
@@ -72,8 +74,11 @@ pub enum Message {
     ArrayItemRemoved(String, usize),
     ArrayNewInputChanged(String, String),
     ArrayNewItemAdded(String),
+    ArraySearchChanged(String, String),
     SetDateToday(String),
     SetDateTomorrow(String),
+    AdjustTime(String, i64),
+    SetTimeNow(String),
     Submit,
     Cancel,
 }
@@ -225,6 +230,11 @@ impl cosmic::Application for AppModel {
                     st.new_array_item = val;
                 }
             }
+            Message::ArraySearchChanged(name, val) => {
+                if let Some(st) = self.fields.get_mut(&name) {
+                    st.search_query = val;
+                }
+            }
             Message::ArrayNewItemAdded(name) => {
                 if let Some(st) = self.fields.get_mut(&name) {
                     let trimmed = st.new_array_item.trim().to_string();
@@ -246,6 +256,19 @@ impl cosmic::Application for AppModel {
                 if let Some(st) = self.fields.get_mut(&name) {
                     let tomorrow = Local::now() + Duration::days(1);
                     st.text_value = tomorrow.format("%d/%m/%Y").to_string();
+                }
+            }
+            Message::AdjustTime(name, delta_mins) => {
+                if let Some(st) = self.fields.get_mut(&name) {
+                    let base = chrono::NaiveTime::parse_from_str(st.text_value.trim(), "%H:%M")
+                        .unwrap_or_else(|_| Local::now().time());
+                    let total_mins = (base.num_seconds_from_midnight() as i64 / 60 + delta_mins).rem_euclid(24 * 60);
+                    st.text_value = format!("{:02}:{:02}", total_mins / 60, total_mins % 60);
+                }
+            }
+            Message::SetTimeNow(name) => {
+                if let Some(st) = self.fields.get_mut(&name) {
+                    st.text_value = Local::now().format("%H:%M").to_string();
                 }
             }
             Message::Submit => {
@@ -327,7 +350,7 @@ impl AppModel {
         let mut map = HashMap::new();
         for (name, st) in &self.fields {
             let value = match &st.kind {
-                FieldKind::Text | FieldKind::Integer => st.text_value.trim().to_string(),
+                FieldKind::Text | FieldKind::Integer | FieldKind::Time => st.text_value.trim().to_string(),
                 FieldKind::Date => {
                     let raw = st.text_value.trim();
                     normalize_date_to_iso(raw).unwrap_or_else(|_| raw.to_string())
@@ -534,6 +557,36 @@ impl AppModel {
                     );
                 wrapper = wrapper.push(date_row);
             }
+            FieldKind::Time => {
+                let fname_input = fname.clone();
+                let fname_minus = fname.clone();
+                let fname_plus = fname.clone();
+                let fname_now = fname.clone();
+
+                let time_row = widget::row::with_capacity(4)
+                    .spacing(space_xs)
+                    .align_y(Alignment::Center)
+                    .push(
+                        widget::text_input("HH:MM", &st.text_value)
+                            .id(st.input_id.clone())
+                            .on_input(move |v| Message::TextChanged(fname_input.clone(), v))
+                            .on_submit(|_| Message::Submit)
+                            .width(Length::Fill),
+                    )
+                    .push(
+                        widget::button::standard("-15m")
+                            .on_press(Message::AdjustTime(fname_minus, -15)),
+                    )
+                    .push(
+                        widget::button::standard("+15m")
+                            .on_press(Message::AdjustTime(fname_plus, 15)),
+                    )
+                    .push(
+                        widget::button::standard("Agora")
+                            .on_press(Message::SetTimeNow(fname_now)),
+                    );
+                wrapper = wrapper.push(time_row);
+            }
             FieldKind::TextArea => {
                 let rows = st.options.rows.unwrap_or(4).max(3) as f32;
                 let height = (rows * 24.0 + 18.0).min(240.0);
@@ -596,10 +649,19 @@ impl AppModel {
                 let fname_none = fname.clone();
                 let fname_new = fname.clone();
                 let fname_add = fname.clone();
+                let fname_search = fname.clone();
 
-                let mut list_col = widget::column::with_capacity(st.array_items.len() + 2)
+                let mut list_col = widget::column::with_capacity(st.array_items.len() + 3)
                     .spacing(space_xs)
                     .width(Length::Fill);
+
+                if st.array_items.len() > 8 {
+                    list_col = list_col.push(
+                        widget::text_input("Pesquisar...", &st.search_query)
+                            .on_input(move |v| Message::ArraySearchChanged(fname_search.clone(), v))
+                            .width(Length::Fill),
+                    );
+                }
 
                 if !st.array_items.is_empty() {
                     let toolbar = widget::row::with_capacity(3)
@@ -624,7 +686,13 @@ impl AppModel {
                     list_col = list_col.push(toolbar);
                 }
 
+                let query = st.search_query.trim().to_lowercase();
+                let mut items_col = widget::column::with_capacity(st.array_items.len()).spacing(space_xs);
+
                 for (idx, item) in st.array_items.iter().enumerate() {
+                    if !query.is_empty() && !item.label.to_lowercase().contains(&query) {
+                        continue;
+                    }
                     let fname_t = fname.clone();
                     let fname_rm = fname.clone();
                     let item_row = widget::row::with_capacity(3)
@@ -639,7 +707,17 @@ impl AppModel {
                             widget::button::text("×")
                                 .on_press(Message::ArrayItemRemoved(fname_rm, idx)),
                         );
-                    list_col = list_col.push(item_row);
+                    items_col = items_col.push(item_row);
+                }
+
+                if st.array_items.len() > 8 {
+                    list_col = list_col.push(
+                        widget::scrollable(items_col)
+                            .height(Length::Fixed(210.0))
+                            .width(Length::Fill),
+                    );
+                } else {
+                    list_col = list_col.push(items_col);
                 }
 
                 let add_row = widget::row::with_capacity(2)
@@ -696,6 +774,10 @@ fn build_field_state(
         FieldKind::Integer
     } else if prop.format.as_deref() == Some("date") {
         FieldKind::Date
+    } else if prop.format.as_deref() == Some("time")
+        || matches!(name, "hora" | "hora_hoje" | "hora_saida" | "hora_retorno")
+    {
+        FieldKind::Time
     } else if opts.multi == Some(true) {
         FieldKind::TextArea
     } else {
@@ -736,16 +818,17 @@ fn build_field_state(
         }
         FieldKind::ArrayChecklist => {
             if let Some(ResolvedDefault::List(items)) = default_val {
+                let start_checked = items.len() <= 10;
                 array_items = items
                     .iter()
                     .map(|item| ArrayItem {
                         label: item.clone(),
-                        checked: true,
+                        checked: start_checked,
                     })
                     .collect();
             }
         }
-        FieldKind::Text | FieldKind::Integer => {
+        FieldKind::Text | FieldKind::Integer | FieldKind::Time => {
             if let Some(ResolvedDefault::Text(def)) = default_val {
                 text_value = def.clone();
             }
@@ -764,6 +847,7 @@ fn build_field_state(
         bool_value,
         array_items,
         new_array_item: String::new(),
+        search_query: String::new(),
         input_id: widget::Id::new(format!("field_{name}")),
     }
 }

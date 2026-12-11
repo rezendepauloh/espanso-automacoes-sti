@@ -83,7 +83,45 @@ pub fn validate_submission(
         validate_field_type(form_name, field, prop, val)?;
     }
 
+    if let (Some(raw_saida), Some(raw_retorno)) = (
+        visible_values.get("data_saida").map(|s| s.trim()).filter(|s| !s.is_empty()),
+        visible_values.get("data_retorno").map(|s| s.trim()).filter(|s| !s.is_empty()),
+    ) {
+        let iso_saida = normalize_date_to_iso(raw_saida)?;
+        let iso_retorno = normalize_date_to_iso(raw_retorno)?;
+        if iso_retorno < iso_saida {
+            return Err("A \"Data de retorno\" não pode ser menor que a \"Data de saída\".".to_string());
+        }
+    }
+
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::form_schema::FormConfig;
+
+    #[test]
+    fn rejects_return_date_before_departure_date() {
+        let config = FormConfig {
+            schema: Default::default(),
+            uischema: None,
+            data: Default::default(),
+            template: String::new(),
+        };
+        let mut values = HashMap::new();
+        values.insert("data_saida".to_string(), "2026-12-15".to_string());
+        values.insert("data_retorno".to_string(), "2026-12-10".to_string());
+        let visibility = HashMap::new();
+
+        let err = validate_submission("transporte_viagem", &config, &values, &visibility, &HashMap::new());
+        assert!(err.is_err());
+
+        values.insert("data_retorno".to_string(), "2026-12-15".to_string());
+        let ok = validate_submission("transporte_viagem", &config, &values, &visibility, &HashMap::new());
+        assert!(ok.is_ok());
+    }
 }
 
 fn validate_field_type(
@@ -119,4 +157,31 @@ fn validate_field_type(
     }
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::models::form_schema::FormConfig;
+
+    #[test]
+    fn rejects_return_date_before_departure_date() {
+        let config = FormConfig {
+            schema: Default::default(),
+            uischema: None,
+            data: Default::default(),
+            template: String::new(),
+        };
+        let mut values = HashMap::new();
+        values.insert("data_saida".to_string(), "2026-12-15".to_string());
+        values.insert("data_retorno".to_string(), "2026-12-10".to_string());
+        let visibility = HashMap::new();
+
+        let err = validate_submission("transporte_viagem", &config, &values, &visibility, &HashMap::new());
+        assert!(err.is_err());
+
+        values.insert("data_retorno".to_string(), "2026-12-15".to_string());
+        let ok = validate_submission("transporte_viagem", &config, &values, &visibility, &HashMap::new());
+        assert!(ok.is_ok());
+    }
 }

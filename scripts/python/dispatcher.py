@@ -20,6 +20,7 @@ def main():
         nome = data.get("nome", "")
         chamado = data.get("chamado", "")
         tipo = data.get("tipo", "").strip()
+        mensagem_geral = data.get("mensagem_geral", "")
         equipamento = data.get("equipamento", "")
         tipo_material = data.get("tipo_material", "")
         defeito = data.get("defeito", "")
@@ -39,6 +40,15 @@ def main():
         tipo_material = sys.argv[4]
         defeito = sys.argv[5]
         patrimonio = sys.argv[6]
+        mensagem_geral = sys.argv[7] if len(sys.argv) > 7 else ""
+
+    # ===============================
+    # MENSAGEM GERAL LIVRE
+    # ===============================
+    if tipo == "💬 Geral":
+        texto_html = mensagem_geral.strip().replace("\r\n", "\n").replace("\n", "<br />")
+        print(texto_html, end="")
+        return
 
     # ===============================
     # ATENDIMENTOS NORMAIS
