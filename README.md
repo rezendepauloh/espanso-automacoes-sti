@@ -129,4 +129,5 @@ Consulte o índice completo em [`Docs/README.md`](Docs/README.md):
 - [Guia de Atendimento e Respostas Rápidas](Docs/guias/atendimento_e_respostas_rapidas.md)
 - [Guia de Sincronização (`sync.sh` & `sync.ps1`)](Docs/guias/sincronizacao_ambientes.md)
 - [Registro de Compatibilidade (`%CONFIG%` vs `$CONFIG`)](Docs/issues/compatibilidade_config_espanso.md)
+- [Expansão HTML em Campos de Texto Puro (`html:` vs texto puro)](Docs/issues/rich_text_vs_texto_puro_espanso.md)
 - [Suíte de Testes Automatizados & Docs as Code](Docs/testes/suite_de_testes_automatizados.md)

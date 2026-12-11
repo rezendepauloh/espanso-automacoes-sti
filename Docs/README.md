@@ -24,7 +24,8 @@ Docs/
 │   └── suite_de_testes_automatizados.md       # Execução Python, PowerShell e xUnit (.NET 8)
 │
 └── 🚨 issues/                                 # Registro de compatibilidade e pendências
-    └── compatibilidade_config_espanso.md      # Registro do comportamento de %CONFIG% vs $CONFIG
+    ├── compatibilidade_config_espanso.md      # Registro do comportamento de %CONFIG% vs $CONFIG
+    └── rich_text_vs_texto_puro_espanso.md     # Expansão html: em campos de texto puro (Wayland/editores)
 ```
 
 ---
@@ -36,6 +37,7 @@ Docs/
 - **Sincronizar Windows (`sync.ps1`) e Linux (`sync.sh`):** [Guia de Sincronização](guias/sincronizacao_ambientes.md)
 - **Observação Crítica sobre `%CONFIG%` vs `$CONFIG`:** [Guia de Portabilidade](arquitetura/portabilidade_linux_windows.md#atenção-crítica-variável-config-no-linux-e-windows)
 - **Registro da Issue de Resolução de Caminhos:** [Issue de Compatibilidade %CONFIG%](issues/compatibilidade_config_espanso.md)
+- **Registro da Issue de HTML vs Texto Puro:** [Expansão HTML em Campos de Texto Puro](issues/rich_text_vs_texto_puro_espanso.md)
 
 ### 2. Interfaces Gráficas Nativas & Atendimento
 

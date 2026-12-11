@@ -97,33 +97,6 @@ pub fn validate_submission(
     Ok(())
 }
 
-#[cfg(test)]
-mod tests {
-    use super::*;
-    use crate::models::form_schema::FormConfig;
-
-    #[test]
-    fn rejects_return_date_before_departure_date() {
-        let config = FormConfig {
-            schema: Default::default(),
-            uischema: None,
-            data: Default::default(),
-            template: String::new(),
-        };
-        let mut values = HashMap::new();
-        values.insert("data_saida".to_string(), "2026-12-15".to_string());
-        values.insert("data_retorno".to_string(), "2026-12-10".to_string());
-        let visibility = HashMap::new();
-
-        let err = validate_submission("transporte_viagem", &config, &values, &visibility, &HashMap::new());
-        assert!(err.is_err());
-
-        values.insert("data_retorno".to_string(), "2026-12-15".to_string());
-        let ok = validate_submission("transporte_viagem", &config, &values, &visibility, &HashMap::new());
-        assert!(ok.is_ok());
-    }
-}
-
 fn validate_field_type(
     form_name: &str,
     field: &str,

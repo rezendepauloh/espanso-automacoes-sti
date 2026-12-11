@@ -13,7 +13,7 @@ pub struct FormConfig {
     pub template: String,
 }
 
-#[derive(Debug, Clone, Deserialize, Serialize)]
+#[derive(Debug, Clone, Default, Deserialize, Serialize)]
 pub struct FormSchema {
     #[serde(rename = "type", default)]
     pub schema_type: String,

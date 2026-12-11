@@ -22,3 +22,6 @@ gui/windows/bin/
 gui/windows/*/bin/
 gui/windows/*/obj/
 gui/windows/.vs/
+
+# Outros
+temp/
