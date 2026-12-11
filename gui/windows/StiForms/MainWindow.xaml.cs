@@ -56,6 +56,24 @@ public partial class MainWindow : FluentWindow
     private readonly bool _jsonOutput;
     private readonly Dictionary<string, FieldBinding> _bindings = new(StringComparer.Ordinal);
     private readonly Dictionary<FrameworkElement, UiElement> _elementContainers = new();
+    private StackPanel? _olaPreviewContainer;
+    private UiTextBox? _olaPreviewBox;
+    private EnvStore? _olaEnvStore;
+
+    private static readonly Dictionary<string, string> OlaTemplateMap = new(StringComparer.Ordinal)
+    {
+        ["🔊 HP - BIOS"] = "bios/hp_bios.html",
+        ["🐢 Lentidão"] = "desempenho/lentidao.html",
+        ["📸 Pedir fotos do equipamento"] = "solicitacoes/pedir_fotos.html",
+        ["⛔ Equipamento fora do domínio"] = "dominio/fora_dominio.html",
+        ["📞 Telefone com problema"] = "telefonia/problema_telefone.html",
+        ["📞 Ligar e desligar telefone"] = "telefonia/desconectar_e_conectar_telefone.html",
+        ["📞 Troca do nome do ramal"] = "telefonia/troca_ramal.html",
+        ["📞 Instalar o telefone pela primeira vez"] = "telefonia/instalar_telefone.html",
+        ["📞 Liberação de telefone para ligar para celular"] = "telefonia/liberacao_celular.html",
+        ["📞 Ensinando a fazer ligações externas e interurbanos"] = "telefonia/telefones_externos_e_interurbanos.html",
+        ["🔌 Verificar cabos do telefone"] = "telefonia/teste_cabos.html",
+    };
 
     public string? RenderedOutput { get; private set; }
 
@@ -101,6 +119,39 @@ public partial class MainWindow : FluentWindow
                     fe.Margin = new Thickness(0, 0, 0, 12);
                 }
                 FormContainer.Children.Add(ui);
+
+                if (string.Equals(_loaded.FormName, "ola", StringComparison.OrdinalIgnoreCase) &&
+                    string.Equals(el.Scope, "#/properties/tipo", StringComparison.Ordinal))
+                {
+                    _olaEnvStore = EnvStore.LoadFromRepoRoot(_loaded.RepoRoot);
+                    var lbl = new System.Windows.Controls.TextBlock
+                    {
+                        Text = "Prévia da mensagem (somente leitura):",
+                        FontWeight = FontWeights.SemiBold,
+                        FontSize = 13,
+                        Margin = new Thickness(0, 0, 0, 6),
+                    };
+                    lbl.SetResourceReference(System.Windows.Controls.TextBlock.ForegroundProperty, "TextFillColorSecondaryBrush");
+
+                    _olaPreviewBox = new UiTextBox
+                    {
+                        IsReadOnly = true,
+                        AcceptsReturn = true,
+                        TextWrapping = TextWrapping.Wrap,
+                        VerticalScrollBarVisibility = ScrollBarVisibility.Auto,
+                        VerticalContentAlignment = VerticalAlignment.Top,
+                        MaxHeight = 220,
+                    };
+
+                    _olaPreviewContainer = new StackPanel
+                    {
+                        Margin = new Thickness(0, 0, 0, 12),
+                        Visibility = Visibility.Collapsed,
+                    };
+                    _olaPreviewContainer.Children.Add(lbl);
+                    _olaPreviewContainer.Children.Add(_olaPreviewBox);
+                    FormContainer.Children.Add(_olaPreviewContainer);
+                }
             }
         }
     }
@@ -955,6 +1006,33 @@ public partial class MainWindow : FluentWindow
                 fe.Visibility = anyVisible ? Visibility.Visible : Visibility.Collapsed;
             }
         }
+
+        UpdateOlaPreview();
+    }
+
+    private void UpdateOlaPreview()
+    {
+        if (_olaPreviewContainer is null || _olaPreviewBox is null)
+        {
+            return;
+        }
+
+        if (_bindings.TryGetValue("tipo", out var tipoBinding) &&
+            tipoBinding.ComboBox?.SelectedItem is string selectedTipo &&
+            OlaTemplateMap.TryGetValue(selectedTipo.Trim(), out var relPath))
+        {
+            var fullPath = System.IO.Path.Combine(_loaded.RepoRoot, "scripts", "textos", relPath.Replace('/', System.IO.Path.DirectorySeparatorChar));
+            if (System.IO.File.Exists(fullPath))
+            {
+                var rawHtml = System.IO.File.ReadAllText(fullPath);
+                var interpolated = _olaEnvStore?.InterpolateStr(rawHtml) ?? rawHtml;
+                _olaPreviewBox.Text = ClipboardService.StripHtmlToPlainText(interpolated);
+                _olaPreviewContainer.Visibility = Visibility.Visible;
+                return;
+            }
+        }
+
+        _olaPreviewContainer.Visibility = Visibility.Collapsed;
     }
 
     private static bool IsElementTreeVisible(UiElement el, IReadOnlyDictionary<string, bool> visibility)

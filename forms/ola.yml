@@ -119,7 +119,7 @@ uischema:
                 const: 'permanente'
 
 data:
-  tipo: '🐢 Lentidão'
+  tipo: '💬 Geral'
 
 template: |
   ===FIELD:nome===
