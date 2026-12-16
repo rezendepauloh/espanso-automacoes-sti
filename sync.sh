@@ -20,6 +20,15 @@ mkdir -p "$LOCAL_BIN" "$HOME/.config"
 
 echo "🔄 Sincronizando Espanso Automações STI..."
 
+# 0. Sincronizar dependências Python via uv (se instalado)
+if command -v uv >/dev/null 2>&1; then
+    echo "🐍 Sincronizando ambiente Python com uv..."
+    (cd "$REPO_DIR" && uv sync --quiet)
+    echo "✔ Ambiente Python (.venv) sincronizado via uv"
+else
+    echo "⚠️ uv não encontrado; usando Python do sistema."
+fi
+
 # 1. Compilar (opcional) e instalar sti-forms em ~/.local/bin/sti-forms
 RELEASE_BIN="$REPO_DIR/gui/cosmic/target/release/sti-forms"
 if [ "$DO_BUILD" = true ] || [ ! -x "$RELEASE_BIN" ]; then

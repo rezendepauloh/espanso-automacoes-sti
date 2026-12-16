@@ -1,4 +1,4 @@
-﻿# ==============================================================================
+# ==============================================================================
 # Sincronizador de Ambiente Windows — Espanso + Kando + sti-forms.exe (.NET 8)
 # ==============================================================================
 # Uso:
@@ -49,6 +49,24 @@ if ($RestoreKando) {
     }
     & $pyInfo.Exe @($pyInfo.Args) "$syncPy" --repo-dir "$RepoDir" --restore
     exit $LASTEXITCODE
+}
+
+# 0b. Sincronizar dependências Python via uv (se instalado)
+if (Get-Command "uv" -ErrorAction SilentlyContinue) {
+    Write-Host "🐍 Sincronizando ambiente Python com uv..." -ForegroundColor Yellow
+    Push-Location $RepoDir
+    try {
+        & uv sync --quiet
+        if ($LASTEXITCODE -eq 0) {
+            Write-Host "✔ Ambiente Python (.venv) sincronizado via uv" -ForegroundColor Green
+        } else {
+            Write-Host "⚠️ Aviso ao executar uv sync (código $LASTEXITCODE)." -ForegroundColor Yellow
+        }
+    } finally {
+        Pop-Location
+    }
+} else {
+    Write-Host "⚠️ uv não encontrado; usando Python do sistema." -ForegroundColor Yellow
 }
 
 # 1. Compilar (opcional ou se ausente) e instalar sti-forms.exe em %LOCALAPPDATA%\Programs\StiForms\

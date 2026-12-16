@@ -25,3 +25,6 @@ gui/windows/.vs/
 
 # Outros
 temp/
+
+# Ambiente virtual Python (uv)
+.venv/
