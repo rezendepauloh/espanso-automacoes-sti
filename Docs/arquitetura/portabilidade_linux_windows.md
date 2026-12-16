@@ -1,32 +1,34 @@
-# 🏛️ Arquitetura de Portabilidade Multiplataforma (Linux & Windows)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](portabilidade_linux_windows.pt-BR.md)
 
-> **Diretriz de compatibilidade do ecossistema Espanso entre o ambiente Windows 10/11 (STI / MPMS) e o ambiente Linux (Pop!_OS COSMIC Wayland / X11).**
+# 🏛️ Cross-Platform Portability Architecture (Linux & Windows)
+
+> **Compatibility guidelines for the Espanso ecosystem between Windows 10/11 (STI / MPMS) and Linux (Pop!_OS COSMIC Wayland / X11).**
 
 ---
 
 <!-- doc-ref: scripts/lib/utils.py::setup_utf8 -->
 <!-- doc-ref: scripts/lib/utils.py::read_template -->
 
-## 🎯 1. Filosofia de Design Multiplataforma
+## 🎯 1. Cross-Platform Design Philosophy
 
-O projeto foi projetado para sincronização transparente via Git entre estações de trabalho de naturezas diferentes:
-1. **Windows 10/11**: Utilizado na rede física do MPMS. Opera com binários executáveis de suporte (ex: `EDF.exe`), PowerShell e registro do Windows.
-2. **Pop!_OS 22.04 / 24.04 (Linux)**: Utilizado em ambiente pessoal/remoto. Opera com Wayland/X11 (backend `EVDEV`), utilitários nativos em Python (`form_runner.py` via Tkinter/Zenity) e `bash`.
+The project is designed for seamless synchronization via Git between workstations of different natures:
+1. **Windows 10/11**: Used on the physical MPMS network. Operates with support executable binaries (e.g., `sti-forms.exe` / `EDF.exe`), PowerShell, and the Windows Registry.
+2. **Pop!_OS 22.04 / 24.04 (Linux)**: Used in personal/remote environments. Operates with Wayland/X11 (`EVDEV` backend), native Rust/Python utilities (`sti-forms` / `form_runner.py`), and `bash`.
 
 ---
 
-## ⚠️ 2. Atenção Crítica: Variável `%CONFIG%` no Linux e Windows
+## ⚠️ 2. Critical Note: `%CONFIG%` Variable on Linux and Windows
 
 > [!WARNING]
-> **COMPORTAMENTO DO ESPANSO AO EXPANDIR VARIÁVEIS DE CAMINHO EM `params.args`**  
-> No Espanso (v2.x), dentro dos blocos `type: script` nos arquivos YAML de `match/*.yml`, existe uma diferença crucial de interpretação de variáveis de path dependendo da sintaxe utilizada.
+> **ESPANSO BEHAVIOR WHEN EXPANDING PATH VARIABLES IN `params.args`**  
+> In Espanso (v2.x), inside `type: script` blocks in `match/*.yml`, there is a crucial difference in how path variables are interpreted depending on the syntax used.
 
-### O Problema Encontrado:
-- Se utilizarmos `$CONFIG/scripts/...`, no ambiente **Linux** o Espanso ou a shell pode expandir `$CONFIG`, porém no **Windows** o Espanso não substitui `$CONFIG` dentro do array `params.args`. Ele passa a string literal `"$CONFIG/scripts/..."`, fazendo o Python tentar abrir um arquivo inexistente:
+### The Problem Found:
+- If we use `$CONFIG/scripts/...`, on **Linux** Espanso or the shell may expand `$CONFIG`, but on **Windows** Espanso does not substitute `$CONFIG` inside the `params.args` array. It passes the literal string `"$CONFIG/scripts/..."`, causing Python to fail to open a non-existent file:
   ```text
   python: can't open file 'C:\Users\...\AppData\Local\Programs\Espanso\$CONFIG\scripts\python\dispatcher.py': [Errno 2] No such file or directory
   ```
-- Por esse motivo, todos os arquivos `match/*.yml` foram ajustados para utilizar a sintaxe oficial do Espanso:
+- For this reason, all `match/*.yml` files were standardized to use the official Espanso syntax:
   ```yaml
   vars:
     - name: resposta
@@ -37,36 +39,35 @@ O projeto foi projetado para sincronização transparente via Git entre estaçõ
           - "%CONFIG%/scripts/python/dispatcher.py"
   ```
 
-### 🔍 O que observar ao testar no Pop!_OS:
-1. **Suporte a `%CONFIG%` no Linux**: O core em Rust do Espanso substitui `%CONFIG%` internamente pelo caminho de configuração (`~/.config/espanso`).
-2. **Se no Pop!_OS o `%CONFIG%` não expandir ou falhar**:
-   - Verifique o log do Espanso no Linux:
+### 🔍 What to check when testing on Pop!_OS:
+1. **`%CONFIG%` support on Linux**: Espanso's Rust core internally replaces `%CONFIG%` with the config path (`~/.config/espanso`).
+2. **If `%CONFIG%` fails to expand on Pop!_OS**:
+   - Check the Espanso log on Linux:
      ```bash
      espanso log
      ```
-   - Caso o Espanso no Linux trate `%CONFIG%` literalmente em vez de expandir no seu build específico, consulte o registro da issue em [`Docs/issues/compatibilidade_config_espanso.md`](../issues/compatibilidade_config_espanso.md) para aplicar o fallback por despachante relativo ou variável de ambiente `ESPANSO_CONFIG_DIR`.
+   - If Espanso on Linux treats `%CONFIG%` literally in your specific build, see the issue log in [`Docs/issues/compatibilidade_config_espanso.md`](../issues/compatibilidade_config_espanso.md) to apply the relative dispatcher or `ESPANSO_CONFIG_DIR` environment variable fallback.
 
 ---
 
-## 📐 3. Regras de Código para Separadores de Caminho
+## 📐 3. Code Rules for Path Separators
 
-Para garantir que o código funcione em ambos os sistemas sem exceções:
+To ensure the code works on both operating systems without exceptions:
 
 1. **PowerShell**:
-   - Sempre utilize barras normais `/` para inclusão e dot-sourcing:
+   - Always use forward slashes `/` for includes and dot-sourcing:
      ```powershell
-     # CORRETO:
+     # CORRECT:
      . "$PSScriptRoot/../lib/utils.ps1"
      
-     # ERRADO:
+     # WRONG:
      . "$PSScriptRoot\..\lib\utils.ps1"
      ```
 2. **Python**:
-   - Sempre manipule arquivos usando a biblioteca `pathlib.Path`:
+   - Always manipulate file paths using `pathlib.Path`:
      ```python
      from pathlib import Path
      base_dir = Path(__file__).resolve().parent.parent
      ```
-3. **Invocação de Python em Subprocessos**:
-   - Nunca use `subprocess.run(["python", ...])`. Utilize sempre `sys.executable` para que o mesmo interpretador do ambiente em execução seja reaproveitado.
-
+3. **Python Subprocess Invocation**:
+   - Never use `subprocess.run(["python", ...])`. Always use `sys.executable` so the same interpreter from the running environment is reused.

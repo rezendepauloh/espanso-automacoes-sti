@@ -1,24 +1,26 @@
-# ⚠️ Issue: Expansão HTML (`html:`) em Campos de Texto Puro
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](rich_text_vs_texto_puro_espanso.pt-BR.md)
 
-> **Status:** Aberto (para análise futura)  
-> **Contexto:** Gatilhos do Espanso com saída HTML (como `:ola` e `:devolu` em `match/ola.yml`)
+# ⚠️ Issue: HTML Expansion (`html:`) in Plain Text Fields
 
----
-
-## 🔍 Descrição do Problema
-
-Ao acionar gatilhos configurados com `html:` no Espanso (ex.: `:ola`) dentro de aplicativos ou editores que não tratam o conteúdo como *rich text* (como o VS Code editando arquivos `.html` ou `.txt`, terminais e campos de texto puro), o Espanso injeta a string HTML literal com tags visíveis (`<strong>`, `<br />`, etc.) em vez de texto simples formatado com quebras de linha.
+> **Status:** Open (for future analysis)  
+> **Context:** Espanso triggers with HTML output (such as `:ola` and `:devolu` in `match/ola.yml`)
 
 ---
 
-## 🧠 Causa Raiz e Limitações Técnicas
+## 🔍 Problem Description
 
-1. **Responsabilidade da colagem:** A GUI nativa (`sti-forms` no COSMIC/Windows) apenas coleta os campos do formulário e devolve os dados para o script Python (`dispatcher.py`), que imprime o HTML para o `stdout`. Quem decide o formato de inserção no clipboard/janela ativa é o **Espanso**, conforme a chave `html:` ou `replace:` definida no `match/*.yml`.
-2. **Isolamento do Wayland:** No Linux (Pop!_OS COSMIC / Wayland), nem o `sti-forms` nem scripts externos conseguem inspecionar o widget ou controle focado dentro de outra janela para detectar se o campo de destino aceita *rich text* (`contenteditable` / HTML) ou apenas texto puro.
+When triggering `html:`-configured Espanso matches (e.g., `:ola`) inside applications or editors that do not handle content as *rich text* (such as VS Code editing `.html` or `.txt` files, terminals, and plain text fields), Espanso injects the literal HTML string with visible tags (`<strong>`, `<br />`, etc.) instead of plain text formatted with line breaks.
 
 ---
 
-## 💡 Alternativas para Avaliação Futura
+## 🧠 Root Cause and Technical Limitations
 
-1. **Gatilhos paralelos para texto puro:** Criar variantes (ex.: `:olatxt`) usando `replace:` no Espanso e removendo tags HTML (`<br />` → `\n`, remoção de `<strong>`, etc.) no script Python.
-2. **App-specific configs no Espanso:** Usar `filter_exec` / `filter_title` nas configurações do Espanso para alterar ou desativar o comportamento `html:` em editores de código e terminais, mantendo-o apenas em navegadores e clientes de mensagens/e-mail (Teams, Outlook, etc.).
+1. **Pasting responsibility:** The native GUI (`sti-forms` on COSMIC/Windows) only collects form fields and returns the data to the Python script (`dispatcher.py`), which prints HTML to `stdout`. **Espanso** decides the insertion format for the clipboard/active window based on the `html:` or `replace:` key defined in `match/*.yml`.
+2. **Wayland isolation:** On Linux (Pop!_OS COSMIC / Wayland), neither `sti-forms` nor external scripts can inspect the focused widget/control inside another window to detect whether the target field accepts *rich text* (`contenteditable` / HTML) or only plain text.
+
+---
+
+## 💡 Alternatives for Future Evaluation
+
+1. **Parallel triggers for plain text:** Create variants (e.g., `:olatxt`) using `replace:` in Espanso and stripping HTML tags (`<br />` → `\n`, removing `<strong>`, etc.) in the Python script.
+2. **App-specific configs in Espanso:** Use `filter_exec` / `filter_title` in Espanso settings to change or disable `html:` behavior in code editors and terminals, keeping it only in browsers and messaging/email clients (Teams, Outlook, etc.).

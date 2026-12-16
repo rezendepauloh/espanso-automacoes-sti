@@ -1,108 +1,110 @@
-# 🛸 Espanso, Kando & CopyQ — Automações STI (MPMS)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](README.pt-BR.md)
 
-> **Suíte multiplataforma de produtividade, formulários dinâmicos nativos e automação de chamados técnicos para Windows 10/11 (`.NET 8 + WPF-UI Fluent Mica`) e Linux Pop!_OS COSMIC (`Rust + libcosmic`).**
+# 🛸 Espanso, Kando & CopyQ — STI Automations (MPMS)
 
----
-
-## 🎯 Visão Geral
-
-O **Espanso Automações STI** acelera o atendimento técnico da Secretaria de Tecnologia da Informação (MPMS) com expansões contextuais, formulários dinâmicos nativos, corretor linguístico com NLP e integração direta com o menu radial **Kando** e o **CopyQ**.
-
-### Pilares Arquiteturais
-
-1. **Interfaces Gráficas Nativas (Zero Electron, Zero `SendKeys()`):**
-   - **Windows 10/11 (`gui/windows/`):** [`sti-forms.exe`](gui/windows/README.md) em **C# 12 (.NET 8) + WPF-UI 4.3 (Fluent Mica)** + **YamlDotNet**, com suporte nativo a clipboard `CF_HTML`, restauração de foco `HWND` e colagem via Win32 `SendInput`.
-   - **Linux Pop!_OS / COSMIC (`gui/cosmic/`):** [`sti-forms`](gui/cosmic/README.md) em **Rust + `libcosmic`** (Wayland nativo), com fallback para [`form_runner.py`](scripts/lib/form_runner.py).
-2. **Contrato Único de Formulários & Segurança (`.env` + `forms/*.yml`):**
-   - Ambas as GUIs leem os mesmos esquemas YAML (`schema`, `uischema`, `data`, regras `SHOW`/`HIDE`) e interpolam variáveis sensíveis (ramais, equipes, destinos, URLs) a partir do arquivo local `.env` (veja [`.env.example`](.env.example)).
-3. **Motor NLP & Limpeza de Texto:**
-   - Correção ortográfica contextual com [spaCy](https://spacy.io/) (`pt_core_news_sm`) e mais de 340 siglas institucionais em [`scripts/lib/dicionario.json`](scripts/lib/dicionario.json).
-   - Limpador inteligente de quebras de linha de PDFs (`limpa_pdf` nativo em C# no `--action` e em PowerShell).
-4. **Sincronização em 1 Comando & Suíte de Testes:**
-   - [`sync.sh`](sync.sh) no Linux e [`sync.ps1`](sync.ps1) no Windows compilam a GUI nativa, vinculam Espanso, fazem backup/atualização automática do **Kando** e reiniciam os serviços.
+> **Cross-platform productivity suite, native dynamic forms, and IT ticket automation for Windows 10/11 (`.NET 8 + WPF-UI Fluent Mica`) and Linux Pop!_OS COSMIC (`Rust + libcosmic`).**
 
 ---
 
-## ⚡ Gatilhos e Ações Disponíveis
+## 🎯 Overview
 
-| Gatilho Espanso | Ação Kando (`--action`) | Descrição |
+**Espanso STI Automations** accelerates technical support at the Information Technology Secretariat (MPMS) with contextual text expansions, native dynamic forms, an NLP-powered linguistic corrector, and direct integration with the **Kando** radial menu and **CopyQ**.
+
+### Architectural Pillars
+
+1. **Native Graphical Interfaces (Zero Electron, Zero `SendKeys()`):**
+   - **Windows 10/11 (`gui/windows/`):** [`sti-forms.exe`](gui/windows/README.md) in **C# 12 (.NET 8) + WPF-UI 4.3 (Fluent Mica)** + **YamlDotNet**, with native `CF_HTML` clipboard support, `HWND` focus restoration, and pasting via Win32 `SendInput`.
+   - **Linux Pop!_OS / COSMIC (`gui/cosmic/`):** [`sti-forms`](gui/cosmic/README.md) in **Rust + `libcosmic`** (native Wayland), with fallback to [`form_runner.py`](scripts/lib/form_runner.py).
+2. **Single Forms Contract & Security (`.env` + `forms/*.yml`):**
+   - Both GUIs read the same YAML schemas (`schema`, `uischema`, `data`, `SHOW`/`HIDE` rules) and interpolate sensitive variables (extensions, teams, destinations, URLs) from the local `.env` file (see [`.env.example`](.env.example)).
+3. **NLP Engine & Text Cleanup:**
+   - Contextual spell-checking with [spaCy](https://spacy.io/) (`pt_core_news_sm`) and over 340 institutional acronyms in [`scripts/lib/dicionario.json`](scripts/lib/dicionario.json).
+   - Smart PDF line-break cleaner (`limpa_pdf` native in C# via `--action` and in PowerShell).
+4. **1-Command Sync & Test Suite:**
+   - [`sync.sh`](sync.sh) on Linux and [`sync.ps1`](sync.ps1) on Windows build the native GUI, link Espanso, automatically back up/update **Kando**, and restart services.
+
+---
+
+## ⚡ Available Triggers and Actions
+
+| Espanso Trigger | Kando Action (`--action`) | Description |
 | :--- | :--- | :--- |
-| `:ola` | `ola` | Formulário mestre de atendimento inicial STI (BIOS, Lentidão, Telefonia, Material, Fotos, Domínio) |
-| `:devolu` | `devolucao_chamado` | Notificação padronizada de devolução técnica de chamado/material |
-| `:cel` | `celular` | Respostas padronizadas de suporte à telefonia móvel |
-| `:transporte` | `transporte_urbano` | Solicitação de deslocamento urbano com sugestão automática de horário (`+30 min`) |
-| `:transdevo` | `transporte_material` | Despacho de devolução/movimentação de materiais ao DMP |
-| `:viagem` | `transporte_viagem` | Solicitação de transporte intermunicipal com cálculo de datas e comarcas |
-| `:diaria` | `diaria_viagem` | Solicitação de diárias de viagem para equipe terceirizada |
-| `;arrumar` | `ia_arrumar` | Corretor ortográfico/contextual do clipboard via spaCy + dicionário STI |
-| `;maiuscula` / `;minuscula` | `maiuscula` / `minuscula` | Conversão rápida de caixa do clipboard |
-| *(Kando / PS)* | `limpa_pdf` | Reconstituição de parágrafos copiados de PDFs jurídicos |
-| `:analisar` / `:limpar` / `:deluser` | `analisador` / `manutencao` / `removeruser` | Disparo assíncrono de rotinas PowerShell administrativas (Windows) |
+| `:ola` | `ola` | Master STI initial support form (BIOS, Slowness, Telephony, Material, Photos, Domain) |
+| `:devolu` | `devolucao_chamado` | Standardized technical ticket/material return notification |
+| `:cel` | `celular` | Standardized mobile telephony support responses |
+| `:transporte` | `transporte_urbano` | Urban transport request with automatic time suggestion (`+30 min`) |
+| `:transdevo` | `transporte_material` | Material return/movement dispatch to DMP |
+| `:viagem` | `transporte_viagem` | Intercity transport request with date and district calculation |
+| `:diaria` | `diaria_viagem` | Travel allowance request for outsourced team |
+| `;arrumar` | `ia_arrumar` | Clipboard spell/context corrector via spaCy + STI dictionary |
+| `;maiuscula` / `;minuscula` | `maiuscula` / `minuscula` | Quick clipboard case conversion |
+| *(Kando / PS)* | `limpa_pdf` | Reconstructs paragraphs copied from legal PDFs |
+| `:analisar` / `:limpar` / `:deluser` | `analisador` / `manutencao` / `removeruser` | Asynchronous dispatch of administrative PowerShell routines (Windows) |
 
 ---
 
-## 📁 Estrutura do Repositório
+## 📁 Repository Structure
 
 ```text
 .
-├── config/                         # Configurações globais e por SO do Espanso
-│   ├── default.yml                 # Atalhos globais (LEFT_ALT, CTRL+ALT+SPACE, clipboard_threshold: 0)
-│   ├── linux.yml                   # Backend EVDEV e layout us-intl (Pop!_OS COSMIC)
-│   └── windows.yml                 # Otimizações Windows 10/11
-├── Docs/                           # Central unificada de documentação técnica
-├── forms/                          # Esquemas JSON Schema / UI Schema YAML compartilhados
+├── config/                         # Global and OS-specific Espanso configs
+│   ├── default.yml                 # Global shortcuts (LEFT_ALT, CTRL+ALT+SPACE, clipboard_threshold: 0)
+│   ├── linux.yml                   # EVDEV backend and us-intl layout (Pop!_OS COSMIC)
+│   └── windows.yml                 # Windows 10/11 optimizations
+├── Docs/                           # Unified technical documentation hub
+├── forms/                          # Shared JSON Schema / UI Schema YAML schemas
 ├── gui/
-│   ├── cosmic/                     # GUI nativa Linux (Rust + libcosmic -> sti-forms)
-│   └── windows/                    # GUI nativa Windows (.NET 8 + WPF-UI Fluent Mica -> sti-forms.exe)
-│       ├── StiForms.sln            # Solution .NET 8 (App + xUnit Tests)
-│       ├── StiForms/               # Aplicação WPF-UI + ActionRunner Win32
-│       └── StiForms.Tests/         # Testes unitários xUnit do núcleo C#
-├── icons/                          # Ícones do Kando e CopyQ
-├── match/                          # Gatilhos do Espanso (usando %CONFIG%/scripts/...)
+│   ├── cosmic/                     # Native Linux GUI (Rust + libcosmic -> sti-forms)
+│   └── windows/                    # Native Windows GUI (.NET 8 + WPF-UI Fluent Mica -> sti-forms.exe)
+│       ├── StiForms.sln            # .NET 8 Solution (App + xUnit Tests)
+│       ├── StiForms/               # WPF-UI Application + Win32 ActionRunner
+│       └── StiForms.Tests/         # C# core xUnit unit tests
+├── icons/                          # Kando and CopyQ icons
+├── match/                          # Espanso triggers (using %CONFIG%/scripts/...)
 ├── scripts/
-│   ├── copyq/                      # Scripts JavaScript do CopyQ
-│   ├── kando/                      # Integração Kando (calls/, helpers/, workspaces/, sync_kando_windows.py)
-│   ├── lib/                        # Núcleo compartilhado (utils.py, utils.ps1, dicionario.json, form_runner.py)
-│   ├── powershell/                 # Utilitários PowerShell (run_admin_script.ps1, limpa_pdf.ps1, etc.)
-│   ├── python/                     # Despachantes e geradores HTML (dispatcher.py, diaria_viagem.py, etc.)
-│   ├── tests/                      # Suíte de testes Python + PowerShell (run_all.py)
-│   └── textos/                     # Templates HTML modulares
-├── .env.example                    # Modelo de configuração local (sem dados sensíveis)
-├── AGENTS.md                       # Diretrizes obrigatórias para agentes de IA
-├── sync.ps1                        # Sincronizador Windows (Build C# + .env + Espanso + Kando)
-└── sync.sh                         # Sincronizador Linux (Build Rust + .env + Espanso + Kando)
+│   ├── copyq/                      # CopyQ JavaScript scripts
+│   ├── kando/                      # Kando integration (calls/, helpers/, workspaces/, sync_kando_windows.py)
+│   ├── lib/                        # Shared core (utils.py, utils.ps1, dicionario.json, form_runner.py)
+│   ├── powershell/                 # PowerShell utilities (run_admin_script.ps1, limpa_pdf.ps1, etc.)
+│   ├── python/                     # Dispatchers and HTML generators (dispatcher.py, diaria_viagem.py, etc.)
+│   ├── tests/                      # Python + PowerShell test suite (run_all.py)
+│   └── textos/                     # Modular HTML templates
+├── .env.example                    # Local configuration template (no sensitive data)
+├── AGENTS.md                       # Mandatory guidelines for AI agents
+├── sync.ps1                        # Windows synchronizer (C# Build + .env + Espanso + Kando)
+└── sync.sh                         # Linux synchronizer (Rust Build + .env + Espanso + Kando)
 ```
 
 ---
 
-## 🚀 Sincronização e Instalação Rápida
+## 🚀 Quick Sync and Installation
 
 ### 🪟 Windows 10/11 (PowerShell)
 ```powershell
-# Compilar sti-forms.exe, instalar em %LOCALAPPDATA%\Programs\StiForms\,
-# criar .env (se faltar), fazer backup/migrar o Kando e reiniciar o Espanso:
+# Build sti-forms.exe, install to %LOCALAPPDATA%\Programs\StiForms\,
+# create .env (if missing), back up/migrate Kando, and restart Espanso:
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -Build
 
-# Opções adicionais: -SkipKando (pula migração do Kando) e -NoRestart (não reinicia o Espanso)
+# Additional options: -SkipKando (skip Kando migration) and -NoRestart (do not restart Espanso)
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -SkipKando -NoRestart
 ```
-> Caso precise reverter a alteração do menu do Kando:
+> If you need to revert the Kando menu change:
 > ```powershell
 > pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -RestoreKando
 > ```
 
 ### 🐧 Linux Pop!_OS / COSMIC (Bash)
 ```bash
-# Compilar sti-forms (Rust + libcosmic), instalar em ~/.local/bin/,
-# linkar ~/.config/espanso e Kando, e reiniciar o Espanso:
+# Build sti-forms (Rust + libcosmic), install to ~/.local/bin/,
+# link ~/.config/espanso and Kando, and restart Espanso:
 ./sync.sh --build
 ```
 
 ---
 
-## 🧪 Suíte de Testes Automatizados
+## 🧪 Automated Test Suite
 
-### Python + PowerShell (Linux e Windows)
+### Python + PowerShell (Linux and Windows)
 ```powershell
 # Windows:
 pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/rodar_testes.ps1 -IncludeDotnet
@@ -112,22 +114,22 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File scripts/tests/rodar_testes.ps1 -In
 python3 tests/run_all.py
 ```
 
-### Testes Unitários C# (xUnit — Windows)
+### C# Unit Tests (xUnit — Windows)
 ```powershell
 dotnet test gui/windows/StiForms.sln
 ```
 
 ---
 
-## 📚 Documentação Técnica (`Docs/`)
+## 📚 Technical Documentation (`Docs/`)
 
-Consulte o índice completo em [`Docs/README.md`](Docs/README.md):
-- [Arquitetura da GUI Nativa Windows (`gui/windows/`)](Docs/arquitetura/gui_windows_wpf_ui.md)
-- [Motor de Formulários Dinâmicos (`sti-forms.exe` / `sti-forms`)](Docs/arquitetura/formularios_dinamicos_e_runner.md)
-- [Plano de Migração GUI Nativa](Docs/arquitetura/plano_migracao_gui_nativa.md)
-- [Portabilidade Linux & Windows (`%CONFIG%`)](Docs/arquitetura/portabilidade_linux_windows.md)
-- [Guia de Atendimento e Respostas Rápidas](Docs/guias/atendimento_e_respostas_rapidas.md)
-- [Guia de Sincronização (`sync.sh` & `sync.ps1`)](Docs/guias/sincronizacao_ambientes.md)
-- [Registro de Compatibilidade (`%CONFIG%` vs `$CONFIG`)](Docs/issues/compatibilidade_config_espanso.md)
-- [Expansão HTML em Campos de Texto Puro (`html:` vs texto puro)](Docs/issues/rich_text_vs_texto_puro_espanso.md)
-- [Suíte de Testes Automatizados & Docs as Code](Docs/testes/suite_de_testes_automatizados.md)
+See the complete index in [`Docs/README.md`](Docs/README.md):
+- [Windows Native GUI Architecture (`gui/windows/`)](Docs/arquitetura/gui_windows_wpf_ui.md)
+- [Dynamic Forms Engine (`sti-forms.exe` / `sti-forms`)](Docs/arquitetura/formularios_dinamicos_e_runner.md)
+- [Native GUI Migration Plan](Docs/arquitetura/plano_migracao_gui_nativa.md)
+- [Linux & Windows Portability (`%CONFIG%`)](Docs/arquitetura/portabilidade_linux_windows.md)
+- [Support & Quick Responses Guide](Docs/guias/atendimento_e_respostas_rapidas.md)
+- [Environment Synchronization Guide (`sync.sh` & `sync.ps1`)](Docs/guias/sincronizacao_ambientes.md)
+- [Compatibility Log (`%CONFIG%` vs `$CONFIG`)](Docs/issues/compatibilidade_config_espanso.md)
+- [HTML Expansion in Plain Text Fields (`html:` vs plain text)](Docs/issues/rich_text_vs_texto_puro_espanso.md)
+- [Automated Test Suite & Docs as Code](Docs/testes/suite_de_testes_automatizados.md)

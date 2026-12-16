@@ -1,28 +1,30 @@
-# 🚨 Registro de Compatibilidade: Resolução da Variável %CONFIG% no Espanso
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](compatibilidade_config_espanso.pt-BR.md)
 
-> **Documento de rastreio de problema técnico e plano de contingência para execução de scripts no Linux (Pop!_OS) e Windows.**
+# 🚨 Compatibility Log: `%CONFIG%` Variable Resolution in Espanso
+
+> **Technical issue tracking document and contingency plan for script execution on Linux (Pop!_OS) and Windows.**
 
 ---
 
-## 📌 Contexto
+## 📌 Context
 
-Ao rodar o gatilho `:ola` no Windows após um `git pull`, o Espanso retornou a mensagem de erro:
+When running the `:ola` trigger on Windows after a `git pull`, Espanso returned the error message:
 ```text
 [Espanso]: An error occurred during rendering, please examine the logs for more information.
 ```
 
-Ao inspecionar os logs em `%LOCALAPPDATA%\espanso\espanso.log`, identificou-se:
+Inspecting the logs at `%LOCALAPPDATA%\espanso\espanso.log` revealed:
 ```text
-python: can't open file 'C:\Users\<usuario>\AppData\Local\Programs\Espanso\$CONFIG\scripts\python\dispatcher.py': [Errno 2] No such file or directory
+python: can't open file 'C:\Users\<user>\AppData\Local\Programs\Espanso\$CONFIG\scripts\python\dispatcher.py': [Errno 2] No such file or directory
 ```
 
-O binário do Espanso no Windows não expandiu a variável no estilo Unix (`$CONFIG`) passada como elemento do array `params.args`.
+The Espanso binary on Windows did not expand the Unix-style variable (`$CONFIG`) passed as an element of the `params.args` array.
 
 ---
 
-## 🛠️ Solução Aplicada
+## 🛠️ Applied Solution
 
-Substituição de todas as ocorrências de `$CONFIG` por `%CONFIG%` em todos os arquivos de gatilhos:
+Replaced all occurrences of `$CONFIG` with `%CONFIG%` across all trigger files:
 - `match/ola.yml`
 - `match/celular.yml`
 - `match/clipboard.yml`
@@ -31,31 +33,29 @@ Substituição de todas as ocorrências de `$CONFIG` por `%CONFIG%` em todos os 
 - `match/transporte_urbano.yml`
 - `match/transporte_viagem.yml`
 
-A documentação interna do motor do Espanso define `%CONFIG%` como o identificador nativo para interpolação da pasta de configuração do usuário em seus executáveis.
+Espanso's internal engine documentation defines `%CONFIG%` as the native identifier for interpolating the user's configuration folder in its executables.
 
 ---
 
-## 🧪 Plano de Validação no Pop!_OS (Linux)
+## 🧪 Validation Plan on Pop!_OS (Linux)
 
-Quando você estiver em casa no seu **Pop!_OS**, execute o seguinte procedimento de checagem:
+When testing on **Pop!_OS**, run the following check procedure:
 
-1. Atualize o repositório com `git pull`.
-2. Reinicie o Espanso:
+1. Update the repository with `git pull`.
+2. Restart Espanso:
    ```bash
    espanso restart
    ```
-3. Abra um terminal ou editor de texto e digite:
+3. Open a terminal or text editor and type:
    ```text
    :ola
    ```
-4. Verifique se o formulário gráfico (`form_runner.py` / Tkinter) se abre normalmente.
+4. Verify that the graphical form (`sti-forms` / `form_runner.py`) opens normally.
 
-### ⚠️ Caso ocorra erro de caminho no Pop!_OS:
-Se o Espanso no Linux apresentar erro similar com `%CONFIG%`:
-1. Abra os logs do Linux:
+### ⚠️ If a path error occurs on Pop!_OS:
+If Espanso on Linux shows a similar error with `%CONFIG%`:
+1. Open the Linux logs:
    ```bash
    espanso log
    ```
-2. Caso o log acuse erro de arquivo não encontrado com `%CONFIG%`, a alternativa definitiva e 100% agnóstica a SO é utilizar um despachante genérico ou o parâmetro `cmd` em vez de `args`, ou invocar via script embutido no PATH, ou ler `ESPANSO_CONFIG_DIR`.
-3. Notifique no chat que ajustaremos imediatamente a camada de chamada.
-
+2. If the log reports a file-not-found error with `%CONFIG%`, the definitive, 100% OS-agnostic alternative is to use a generic dispatcher or the `cmd` parameter instead of `args`, invoke via a script on `PATH`, or read `ESPANSO_CONFIG_DIR`.

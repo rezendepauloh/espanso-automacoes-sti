@@ -1,32 +1,33 @@
-# 📖 Guia Prático: Atendimento e Respostas Rápidas
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](atendimento_e_respostas_rapidas.pt-BR.md)
 
-> **Manual de operação dos gatilhos principais de atendimento ao usuário via Microsoft Teams e chamados da STI.**
+# 📖 Practical Guide: Support and Quick Responses
+
+> **Operating manual for the main user support triggers via Microsoft Teams and STI tickets.**
 
 ---
 
 <!-- doc-ref: scripts/lib/utils.py::fix_text_with_ai -->
 <!-- doc-ref: scripts/lib/utils.py::get_env -->
 
-## 🎯 1. O Gatilho Mestre `:ola`
+## 🎯 1. The Master Trigger `:ola`
 
-O gatilho `:ola` é o ponto de entrada principal para a abertura de interações técnicas no Teams com servidores do MPMS.
+The `:ola` trigger is the main entry point for starting technical interactions in Teams with MPMS staff.
 
-### Fluxo Operacional:
-1. O usuário digita `:ola` em qualquer caixa de texto ou chat do Teams.
-2. O Espanso executa o despachante [`scripts/python/dispatcher.py`](../../scripts/python/dispatcher.py).
-3. Uma interface de formulário é exibida para coleta dos dados do chamado:
-   - **No Windows**: Dispara o executável nativo `C:\Program Files\Espanso Dynamic Forms\EDF.exe` com base no esquema [`forms/ola.yml`](../../forms/ola.yml).
-   - **No Linux**: Dispara a interface gráfica de formulários em Tkinter/Zenity através de [`scripts/lib/form_runner.py`](../../scripts/lib/form_runner.py).
-4. O texto final formatado é injetado diretamente na conversa com o cabeçalho padrão de atendimento.
+### Operational Flow:
+1. The user types `:ola` in any text box or Teams chat.
+2. Espanso executes the dispatcher [`scripts/python/dispatcher.py`](../../scripts/python/dispatcher.py).
+3. A form interface is displayed to collect ticket data:
+   - **On Windows**: Launches the native executable `sti-forms.exe` (or fallback `C:\Program Files\Espanso Dynamic Forms\EDF.exe`) based on the [`forms/ola.yml`](../../forms/ola.yml) schema.
+   - **On Linux**: Launches the native `sti-forms` (`libcosmic`) GUI or falls back to [`scripts/lib/form_runner.py`](../../scripts/lib/form_runner.py).
+4. The final formatted text is injected directly into the conversation with the standard support header.
 
 ---
 
-## 📦 2. Tipos de Atendimento Disponíveis no Formulário
+## 📦 2. Support Types Available in the Form
 
-- **🐢 Lentidão**: Orientações e coleta de evidências para lentidão em estações de trabalho.
-- **🔊 HP - BIOS**: Instruções para máquinas HP que apresentam aviso de inicialização/BIOS.
-- **📸 Pedir fotos do equipamento**: Solicitação padrão com número do WhatsApp funcional e instruções.
-- **⛔ Equipamento fora do domínio**: Orientações para reconexão ao domínio MPMS.
-- **📞 Telefonia Fixa**: Problemas de ramal, fiações, liberação de ligações interurbanas.
-- **📦 Material**: Formulário expandido dinamicamente para devoluções de teclado, mouse, monitor ou peças ao DMP.
-
+- **🐢 Lentidão (Slowness)**: Guidelines and evidence collection for workstation slowness.
+- **🔊 HP - BIOS**: Instructions for HP machines showing startup/BIOS warnings.
+- **📸 Pedir fotos do equipamento (Request equipment photos)**: Standard request with the support WhatsApp number and instructions.
+- **⛔ Equipamento fora do domínio (Equipment off domain)**: Guidelines for reconnecting to the MPMS domain.
+- **📞 Telefonia Fixa (Landline Telephony)**: Extension issues, wiring, and long-distance call unlocking.
+- **📦 Material**: Dynamically expanded form for returning keyboards, mice, monitors, or parts to DMP.

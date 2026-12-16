@@ -1,43 +1,45 @@
-# 🪟 Arquitetura da GUI Nativa Windows (`gui/windows/`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](gui_windows_wpf_ui.pt-BR.md)
 
-> **Interface Fluent Mica em .NET 8 + C# 12 + WPF-UI 4.3.0, substituindo o `EDF.exe` e eliminando o `SendKeys()` do PowerShell no Kando.**
+# 🪟 Windows Native GUI Architecture (`gui/windows/`)
+
+> **Fluent Mica interface in .NET 8 + C# 12 + WPF-UI 4.3.0, replacing `EDF.exe` and eliminating PowerShell `SendKeys()` in Kando.**
 
 ---
 
 <!-- doc-ref: scripts/lib/utils.py::_find_windows_forms_binary -->
 <!-- doc-ref: scripts/kando/sync_kando_windows.py::sync_kando_files -->
 
-## 🎯 1. Motivação
+## 🎯 1. Motivation
 
-Antes da migração:
-- Os formulários do Espanso dependiam do binário externo `EDF.exe` (pesado e sem controle direto do código).
-- Os atalhos do menu radial **Kando** disparavam `pwsh.exe` → `System.Windows.Forms.SendKeys('^% ')` → `Sleep 200ms` → barra de pesquisa do Espanso → Python → `EDF.exe`.
+Before the migration:
+- Espanso forms relied on the external `EDF.exe` binary (heavy and without direct code control).
+- **Kando** radial menu shortcuts triggered `pwsh.exe` → `System.Windows.Forms.SendKeys('^% ')` → `Sleep 200ms` → Espanso search bar → Python → `EDF.exe`.
 
-Com [`sti-forms.exe`](../../gui/windows/README.md):
-- **Abertura nativa instantânea** com visual **Fluent Mica** (alinhado ao `AmbientesHub`).
-- **Mesmo contrato** da versão Linux em Rust ([`gui/cosmic/`](../../gui/cosmic/README.md)): lê `forms/*.yml`, interpola `.env` e emite `===FIELD:...===` / `--json`.
-- **Execução direta pelo Kando (`--action`)** com clipboard `CF_HTML` + texto puro e colagem via Win32 `SendInput`.
-
----
-
-## 🧩 2. Fluxo Duplo (`Espanso` vs `Kando`)
-
-### Fluxo A — Via Espanso (`:ola`, `:transporte`, etc.)
-1. Espanso aciona `python "%CONFIG%/scripts/python/dispatcher.py"`.
-2. [`scripts/lib/utils.py`](../../scripts/lib/utils.py) (`run_edf_form`) detecta `sti-forms.exe` em Windows (`_find_windows_forms_binary`) e o executa com `--form-config`.
-3. `MainWindow` renderiza o formulário com regras `SHOW`/`HIDE` aninhadas, validação e atalhos (`Esc` cancela, `Enter` envia).
-4. `sti-forms.exe` imprime `===FIELD:...=== ... ===END===` em UTF-8 no `stdout` e o Python devolve o HTML para o Espanso colar.
-
-### Fluxo B — Via Kando (`sti-forms.exe --action <acao> --paste`)
-1. [`Win32Helper`](../../gui/windows/StiForms/Services/Win32Helper.cs) captura imediatamente o `HWND` da janela em foco (`GetForegroundWindow()`).
-2. [`ActionRunner`](../../gui/windows/StiForms/Services/ActionRunner.cs) executa o script Python alvo (ou [`PdfCleaner`](../../gui/windows/StiForms/Services/PdfCleaner.cs) nativo em C# para `limpa_pdf`).
-3. [`ClipboardService`](../../gui/windows/StiForms/Services/ClipboardService.cs) grava simultaneamente **CF_HTML** (com offsets em bytes UTF-8 exatos para suportar acentos e emojis no Teams/Outlook) e **UnicodeText**.
-4. `Win32Helper` restaura o foco para o `HWND` original (`SetForegroundWindow` + `AttachThreadInput`) e envia `Ctrl+V` via Win32 `SendInput`.
+With [`sti-forms.exe`](../../gui/windows/README.md):
+- **Instant native startup** with **Fluent Mica** styling (aligned with `AmbientesHub`).
+- **Same contract** as the Linux Rust version ([`gui/cosmic/`](../../gui/cosmic/README.md)): reads `forms/*.yml`, interpolates `.env`, and emits `===FIELD:...===` / `--json`.
+- **Direct execution from Kando (`--action`)** with `CF_HTML` + plain text clipboard and pasting via Win32 `SendInput`.
 
 ---
 
-## 🔐 3. Segurança e Validações
+## 🧩 2. Dual Flow (`Espanso` vs `Kando`)
 
-- Variáveis pessoais e listas (`|`) ficam isoladas em `.env` (com fallback em `.env.example` para testes).
-- Formulários administrativos (`analisador`, `manutencao`, `remove_profiles`) validam `computer_name`, `output_folder` e `users_to_purge` contra metacaracteres de shell antes da execução.
-- Ações administrativas (`--action analisador`, `manutencao`, `removeruser`) disparam `executar_admin.py` sem sobrescrever o clipboard ou colar texto no editor ativo.
+### Flow A — Via Espanso (`:ola`, `:transporte`, etc.)
+1. Espanso triggers `python "%CONFIG%/scripts/python/dispatcher.py"`.
+2. [`scripts/lib/utils.py`](../../scripts/lib/utils.py) (`run_edf_form`) detects `sti-forms.exe` on Windows (`_find_windows_forms_binary`) and runs it with `--form-config`.
+3. `MainWindow` renders the form with nested `SHOW`/`HIDE` rules, validation, and shortcuts (`Esc` cancels, `Enter` submits).
+4. `sti-forms.exe` prints `===FIELD:...=== ... ===END===` in UTF-8 to `stdout` and Python returns the HTML for Espanso to paste.
+
+### Flow B — Via Kando (`sti-forms.exe --action <action> --paste`)
+1. [`Win32Helper`](../../gui/windows/StiForms/Services/Win32Helper.cs) immediately captures the `HWND` of the focused window (`GetForegroundWindow()`).
+2. [`ActionRunner`](../../gui/windows/StiForms/Services/ActionRunner.cs) executes the target Python script (or native C# [`PdfCleaner`](../../gui/windows/StiForms/Services/PdfCleaner.cs) for `limpa_pdf`).
+3. [`ClipboardService`](../../gui/windows/StiForms/Services/ClipboardService.cs) simultaneously writes **CF_HTML** (with exact UTF-8 byte offsets to support accents and emojis in Teams/Outlook) and **UnicodeText**.
+4. `Win32Helper` restores focus to the original `HWND` (`SetForegroundWindow` + `AttachThreadInput`) and sends `Ctrl+V` via Win32 `SendInput`.
+
+---
+
+## 🔐 3. Security and Validations
+
+- Personal variables and lists (`|`) are isolated in `.env` (with `.env.example` fallback for tests).
+- Administrative forms (`analisador`, `manutencao`, `remove_profiles`) validate `computer_name`, `output_folder`, and `users_to_purge` against shell metacharacters before execution.
+- Administrative actions (`--action analisador`, `manutencao`, `removeruser`) trigger `executar_admin.py` without overwriting the clipboard or pasting text into the active editor.

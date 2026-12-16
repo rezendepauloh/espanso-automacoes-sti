@@ -1,6 +1,8 @@
-# 🔄 Guia de Sincronização de Ambientes (`sync.sh` & `sync.ps1`)
+🌐 **Language / Idioma:** **English** | [Português (PT-BR)](sincronizacao_ambientes.pt-BR.md)
 
-> **Provisionamento completo do ecossistema Espanso + Kando + GUIs nativas no Windows 10/11 e no Linux (Pop!_OS COSMIC).**
+# 🔄 Environment Synchronization Guide (`sync.sh` & `sync.ps1`)
+
+> **Full provisioning of the Espanso + Kando + native GUIs ecosystem on Windows 10/11 and Linux (Pop!_OS COSMIC).**
 
 ---
 
@@ -9,38 +11,38 @@
 
 ## 🪟 Windows 10/11 (`sync.ps1`)
 
-O script [`sync.ps1`](../../sync.ps1) replica no Windows o fluxo automatizado do `sync.sh`:
+The [`sync.ps1`](../../sync.ps1) script replicates the automated `sync.sh` workflow on Windows:
 
 ```powershell
-# Compilar sti-forms.exe, instalar, criar .env (se faltar), atualizar Kando e reiniciar Espanso:
+# Build sti-forms.exe, install, create .env (if missing), update Kando, and restart Espanso:
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -Build
 ```
 
-### Etapas executadas:
-1. **Build & Instalação (`.NET 8 + WPF-UI`):**
-   - Executa `dotnet publish gui/windows/StiForms/StiForms.csproj -c Release -r win-x64 --no-self-contained` e instala em `%LOCALAPPDATA%\Programs\StiForms\sti-forms.exe`.
-2. **Provisionamento de `.env`:**
-   - Caso `.env` não exista na raiz, cria uma cópia inicial a partir de [`.env.example`](../../.env.example).
-3. **Vínculo do Espanso (`%APPDATA%\espanso`):**
-   - Verifica se `%APPDATA%\espanso` já aponta para o repositório; caso contrário, realiza backup e cria uma `Junction` apontando para o repositório.
-4. **Backup e Migração do Kando ([`sync_kando_windows.py`](../../scripts/kando/sync_kando_windows.py)):**
-   - Salva backup com timestamp + `.latest.json` de `%APPDATA%\Kando\menus.json` e `config.json` dentro de `scripts/kando/json/backup_windows/` (pasta ignorada pelo Git).
-   - Atualiza comandos legados (`chamar_*.ps1`, `arrumar.ps1`, `maiuscula.ps1`, `minuscula.ps1`, `limpa_pdf.ps1`) para chamar `"%LOCALAPPDATA%\Programs\StiForms\sti-forms.exe" --action <acao> [--paste]` diretamente, mantendo os demais menus intactos.
-   - Atualiza caminhos antigos de usuário e corrige referências de `janelas.ps1` para `helpers\janelas.ps1`.
-5. **Reinício do Espanso:** Executa `espanso restart`.
+### Executed Steps:
+1. **Build & Install (`.NET 8 + WPF-UI`):**
+   - Runs `dotnet publish gui/windows/StiForms/StiForms.csproj -c Release -r win-x64 --no-self-contained` and installs to `%LOCALAPPDATA%\Programs\StiForms\sti-forms.exe`.
+2. **`.env` Provisioning:**
+   - If `.env` does not exist at the root, creates an initial copy from [`.env.example`](../../.env.example).
+3. **Espanso Link (`%APPDATA%\espanso`):**
+   - Checks if `%APPDATA%\espanso` already points to the repository; otherwise, creates a backup and creates a `Junction` pointing to the repository.
+4. **Kando Backup & Migration ([`sync_kando_windows.py`](../../scripts/kando/sync_kando_windows.py)):**
+   - Saves a timestamped backup + `.latest.json` of `%APPDATA%\Kando\menus.json` and `config.json` inside `scripts/kando/json/backup_windows/` (ignored by Git).
+   - Updates legacy commands (`chamar_*.ps1`, `arrumar.ps1`, `maiuscula.ps1`, `minuscula.ps1`, `limpa_pdf.ps1`) to call `"%LOCALAPPDATA%\Programs\StiForms\sti-forms.exe" --action <action> [--paste]` directly, keeping other menus intact.
+   - Updates old user paths and fixes references from `janelas.ps1` to `helpers\janelas.ps1`.
+5. **Espanso Restart:** Runs `espanso restart`.
 
-### Opções úteis do `sync.ps1`:
+### Useful `sync.ps1` Options:
 ```powershell
-# Apenas recompilar e instalar o sti-forms.exe (sem mexer no Kando nem reiniciar o Espanso):
+# Only rebuild and install sti-forms.exe (without touching Kando or restarting Espanso):
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -Build -SkipKando -NoRestart
 
-# Sincronizar Kando/Espanso sem recompilar o C# (usa o binário já instalado):
+# Sync Kando/Espanso without rebuilding C# (uses already installed binary):
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1
 
-# Restaurar o último backup do Kando se necessário:
+# Restore the latest Kando backup if needed:
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -RestoreKando
 
-# Pular sincronização do Kando:
+# Skip Kando synchronization:
 pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -Build -SkipKando
 ```
 
@@ -52,7 +54,7 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File sync.ps1 -Build -SkipKando
 ./sync.sh --build
 ```
 
-1. Compila `gui/cosmic/` (`cargo build --release`) e instala em `~/.local/bin/sti-forms`.
-2. Instala ícone e arquivo `.desktop` (`br.dev.rezendepauloh.StiForms`).
-3. Cria link simbólico `~/.local/bin/chamar_espanso_acao -> scripts/kando/calls/chamar_acao.sh`.
-4. Garante que `~/.config/espanso` aponte para o repositório e reinicia o Espanso.
+1. Builds `gui/cosmic/` (`cargo build --release`) and installs to `~/.local/bin/sti-forms`.
+2. Installs icon and `.desktop` file (`br.dev.rezendepauloh.StiForms`).
+3. Creates symlink `~/.local/bin/chamar_espanso_acao -> scripts/kando/calls/chamar_acao.sh`.
+4. Ensures `~/.config/espanso` points to the repository and restarts Espanso.

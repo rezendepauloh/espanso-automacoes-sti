@@ -56,9 +56,9 @@ def _strip_inline_code(text: str) -> str:
 
 
 def _iter_markdown_files() -> list[Path]:
-    """Retorna README.md, AGENTS.md e todos os arquivos Docs/**/*.md."""
+    """Retorna README.md, README.pt-BR.md, AGENTS.md e todos os arquivos Docs/**/*.md."""
     files = []
-    for base in (README_PATH, AGENTS_PATH):
+    for base in (README_PATH, ROOT_DIR / "README.pt-BR.md", AGENTS_PATH):
         if base.is_file():
             files.append(base)
     if DOCS_DIR.is_dir():
@@ -125,7 +125,10 @@ class TestDocsAsCode(unittest.TestCase):
         docs_readme = DOCS_README_PATH.read_text(encoding="utf-8")
         root_readme = README_PATH.read_text(encoding="utf-8")
 
-        doc_files = sorted(p for p in DOCS_DIR.rglob("*.md") if p != DOCS_README_PATH)
+        doc_files = sorted(
+            p for p in DOCS_DIR.rglob("*.md")
+            if p != DOCS_README_PATH and not p.name.endswith(".pt-BR.md")
+        )
         self.assertGreaterEqual(len(doc_files), 5, "Deveriam existir pelo menos 5 guias em Docs/.")
 
         for doc in doc_files:
@@ -311,6 +314,35 @@ class TestDocsAsCode(unittest.TestCase):
                         readme_txt,
                         f"Flag '{flag}' de sync.ps1 não está documentada em README.md.",
                     )
+
+    def test_09_bilingual_docs_parity(self):
+        """Todo arquivo .md em inglês (README.md e Docs/**/*.md) deve ter seu par .pt-BR.md (e vice-versa)."""
+        readme_pt = ROOT_DIR / "README.pt-BR.md"
+        self.assertTrue(README_PATH.is_file(), "README.md não encontrado.")
+        self.assertTrue(readme_pt.is_file(), "README.pt-BR.md não encontrado.")
+
+        all_docs = sorted(p for p in DOCS_DIR.rglob("*") if p.is_file() and p.suffix.lower() == ".md")
+        en_docs = {p for p in all_docs if not p.name.lower().endswith(".pt-br.md")}
+        pt_docs = {p for p in all_docs if p.name.lower().endswith(".pt-br.md")}
+
+        for en_doc in sorted(en_docs):
+            expected_pt = en_doc.with_name(f"{en_doc.stem}.pt-BR.md")
+            with self.subTest(en=en_doc.relative_to(ROOT_DIR).as_posix()):
+                self.assertIn(
+                    expected_pt,
+                    pt_docs,
+                    f"Tradução ausente: '{expected_pt.relative_to(ROOT_DIR).as_posix()}' para '{en_doc.relative_to(ROOT_DIR).as_posix()}'.",
+                )
+
+        for pt_doc in sorted(pt_docs):
+            base_name = pt_doc.name[: -len(".pt-BR.md")] + ".md"
+            expected_en = pt_doc.with_name(base_name)
+            with self.subTest(pt=pt_doc.relative_to(ROOT_DIR).as_posix()):
+                self.assertIn(
+                    expected_en,
+                    en_docs,
+                    f"Original em inglês ausente: '{expected_en.relative_to(ROOT_DIR).as_posix()}' para '{pt_doc.relative_to(ROOT_DIR).as_posix()}'.",
+                )
 
 
 if __name__ == "__main__":

@@ -164,7 +164,8 @@ Antes de finalizar qualquer interação que envolva código, formulários ou con
 
 5. **Sincronizar Documentação & Barreira "Docs as Code"**:
    - Mantenha `README.md`, `Docs/README.md`, `AGENTS.md` e `.env.example` rigorosamente atualizados com novos atalhos, parâmetros, variáveis `STI_*` e mudanças de arquitetura.
-   - O teste automático [`scripts/tests/unit/test_docs_as_code.py`](scripts/tests/unit/test_docs_as_code.py) valida continuamente: documentos órfãos em `Docs/`, títulos `# H1`, links Markdown relativos, inventário de módulos/testes, variáveis `STI_*` em `.env.example`, flags CLI de `sync.sh`/`sync.ps1` e referências `<!-- doc-ref: caminho/arquivo::simbolo -->`.
+   - **Documentação Bilíngue Obrigatória (Inglês + Português):** Toda nova documentação ou alteração em arquivos `.md` (`README.md` e `Docs/`) **DEVE** ser mantida sincronizada nos dois idiomas: **inglês** como padrão (`README.md`, `Docs/.../*.md`) e **português** com o sufixo `.pt-BR.md` (`README.pt-BR.md`, `Docs/.../*.pt-BR.md`), ambos com o seletor de idioma no topo.
+   - O teste automático [`scripts/tests/unit/test_docs_as_code.py`](scripts/tests/unit/test_docs_as_code.py) valida continuamente: documentos órfãos em `Docs/`, títulos `# H1`, links Markdown relativos, inventário de módulos/testes, variáveis `STI_*` em `.env.example`, flags CLI de `sync.sh`/`sync.ps1`, referências `<!-- doc-ref: caminho/arquivo::simbolo -->` e a paridade bilíngue (`.md` ↔ `.pt-BR.md`).
 
 ### ✅ Definition of Done (DoD)
 
