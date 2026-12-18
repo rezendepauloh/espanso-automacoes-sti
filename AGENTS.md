@@ -58,7 +58,7 @@ O sistema opera de forma **híbrida e multiplataforma** tanto em **Linux (Pop!_O
 ├── scripts/                        # Lógica de negócio e executores
 │   ├── copyq/                      # Comandos JavaScript para a área de transferência
 │   ├── kando/                      # Integração do menu radial
-│   │   ├── automacao/              # Scripts de automação pessoal/operacional (organizar_provas.ps1)
+│   │   ├── automacao/              # Scripts de automação pessoal/operacional (organizar_provas.ps1, organizar_otrs.py)
 │   │   ├── calls/                  # Wrappers chamadores (chamar_acao.sh, chamar_gatilho.sh e chamar_*.ps1)
 │   │   ├── helpers/                # Scripts auxiliares de janelas (janelas.ps1, invisivel.vbs)
 │   │   ├── workspaces/             # Automação de janelas e abas do Explorer/Nautilus
@@ -95,8 +95,9 @@ O sistema opera de forma **híbrida e multiplataforma** tanto em **Linux (Pop!_O
 │   │   ├── rodar_testes.ps1        # Wrapper PowerShell para Windows e Linux
 │   │   ├── test_library.ps1        # Testes de funções puras PowerShell
 │   │   ├── unit/                   # test_cross_platform.py, test_docs_as_code.py, test_nlp_and_templates.py,
-│   │   │                           # test_organizar_provas.py, test_powershell_lib.py, test_security_and_env.py,
-│   │   │                           # test_syntax.py, test_versioning.py, test_windows_gui_and_sync.py
+│   │   │                           # test_organizar_otrs.py, test_organizar_provas.py, test_powershell_lib.py,
+│   │   │                           # test_security_and_env.py, test_syntax.py, test_versioning.py,
+│   │   │                           # test_windows_gui_and_sync.py
 │   │   └── integration/            # test_cosmic_forms_e2e.py, test_forms_and_matches.py, test_kando_and_scripts.py
 │   └── textos/                     # Templates HTML de respostas rápidas
 ├── .env.example                    # Modelo de variáveis locais (sem dados sensíveis)

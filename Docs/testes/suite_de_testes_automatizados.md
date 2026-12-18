@@ -42,6 +42,7 @@ scripts/tests/
 │   ├── test_cross_platform.py             # Forward slash /, %CONFIG% paths, and OS validation
 │   ├── test_docs_as_code.py               # Automated documentation barrier ("Docs as Code")
 │   ├── test_nlp_and_templates.py          # spaCy NLP, JSON dictionary, dates/cities, and HTML templates
+│   ├── test_organizar_otrs.py             # Kando automation script (organizar_otrs.py) OTRS ticket organizer
 │   ├── test_organizar_provas.py           # Kando automation script (organizar_provas.ps1) PDF organizer
 │   ├── test_powershell_lib.py             # Python runner for test_library.ps1 via pwsh
 │   ├── test_security_and_env.py           # .env interpolation, sanitization, and no personal data
