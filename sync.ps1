@@ -1,4 +1,4 @@
-# ==============================================================================
+﻿# ==============================================================================
 # Sincronizador de Ambiente Windows — Espanso + Kando + sti-forms.exe (.NET 8)
 # ==============================================================================
 # Uso:
@@ -24,6 +24,10 @@ $EspansoDir = Join-Path $env:APPDATA "espanso"
 Write-Host "🔄 Sincronizando Espanso Automações STI (Windows)..." -ForegroundColor Cyan
 
 function Resolve-RealPython {
+    $venvPython = Join-Path $RepoDir ".venv/Scripts/python.exe"
+    if (Test-Path $venvPython) {
+        return @{ Exe = $venvPython; Args = @() }
+    }
     foreach ($cmdName in @("python", "python3")) {
         $cmds = Get-Command $cmdName -All -ErrorAction SilentlyContinue
         foreach ($c in $cmds) {
