@@ -42,6 +42,7 @@ scripts/tests/
 │   ├── test_cross_platform.py             # Validação de barras /, caminhos %CONFIG% e SO
 │   ├── test_docs_as_code.py               # Barreira automática de documentação ("Docs as Code")
 │   ├── test_nlp_and_templates.py          # NLP spaCy, dicionário JSON, datas/cidades e templates HTML
+│   ├── test_organizar_provas.py           # Script de automação Kando (organizar_provas.ps1) de PDFs
 │   ├── test_powershell_lib.py             # Executor Python para test_library.ps1 via pwsh
 │   ├── test_security_and_env.py           # Interpolação .env, sanitização e ausência de dados pessoais
 │   ├── test_syntax.py                     # Compilação AST Python, Bash, PowerShell, YAML e JSON
